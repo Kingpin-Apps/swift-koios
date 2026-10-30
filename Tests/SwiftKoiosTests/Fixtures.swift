@@ -60,49 +60,41 @@ struct MockTransport: ClientTransport {
                 )
                 
             case "cli_protocol_params":
-                // CLI Protocol Params returns a raw JSON object (OpenAPIObjectContainer)
-                let mockCliParams = [
-                    "collateralPercentage": 150,
-                    "maxTxSize": 16384,
-                    "minFeeRefScriptCostPerByte": 15,
-                    "minPoolCost": 170000000,
-                    "monetaryExpansion": 0.003,
-                    "poolPledgeInfluence": 0.3,
-                    "poolRetireMaxEpoch": 18,
-                    "stakeAddressDeposit": 2000000,
-                    "stakePoolDeposit": 500000000,
-                    "stakePoolTargetNum": 500,
-                    "treasuryCut": 0.2,
-                    "txFeeFixed": 155381,
-                    "txFeePerByte": 44,
-                    "utxoCostPerByte": 4310,
-                    "maxBlockBodySize": 90112,
-                    "maxBlockHeaderSize": 1100,
-                    "maxCollateralInputs": 3,
-                    "maxValueSize": 5000,
-                    "dRepActivity": 20,
-                    "dRepDeposit": 500000000,
-                    "govActionDeposit": 100000000000,
-                    "govActionLifetime": 6,
-                    "protocolVersion": [
-                        "major": 10,
-                        "minor": 0
-                    ],
-                    "executionUnitPrices": [
-                        "priceMemory": 0.0577,
-                        "priceSteps": 0.0000721
-                    ],
-                    "maxTxExecutionUnits": [
-                        "memory": 14000000,
-                        "steps": 10000000000
-                    ],
-                    "maxBlockExecutionUnits": [
-                        "memory": 62000000,
-                        "steps": 20000000000
-                    ]
-                ] as [String: Any]
+                // CLI Protocol Params returns the raw cardano-cli JSON object. It is
+                // sent as text: building it from Swift Doubles would already lose
+                // the exact ratios the typed schema decodes.
+                let mockCliParams = """
+                    {
+                        "collateralPercentage": 150,
+                        "maxTxSize": 16384,
+                        "minFeeRefScriptCostPerByte": 15,
+                        "minPoolCost": 170000000,
+                        "monetaryExpansion": 0.003,
+                        "poolPledgeInfluence": 0.3,
+                        "poolRetireMaxEpoch": 18,
+                        "stakeAddressDeposit": 2000000,
+                        "stakePoolDeposit": 500000000,
+                        "stakePoolTargetNum": 500,
+                        "treasuryCut": 0.2,
+                        "txFeeFixed": 155381,
+                        "txFeePerByte": 44,
+                        "utxoCostPerByte": 4310,
+                        "maxBlockBodySize": 90112,
+                        "maxBlockHeaderSize": 1100,
+                        "maxCollateralInputs": 3,
+                        "maxValueSize": 5000,
+                        "dRepActivity": 20,
+                        "dRepDeposit": 500000000,
+                        "govActionDeposit": 100000000000,
+                        "govActionLifetime": 6,
+                        "protocolVersion": {"major": 10, "minor": 0},
+                        "executionUnitPrices": {"priceMemory": 0.0577, "priceSteps": 0.0000721},
+                        "maxTxExecutionUnits": {"memory": 14000000, "steps": 10000000000},
+                        "maxBlockExecutionUnits": {"memory": 62000000, "steps": 20000000000}
+                    }
+                    """
                 
-                let data = try JSONSerialization.data(withJSONObject: mockCliParams)
+                let data = Data(mockCliParams.utf8)
                 return (
                     HTTPResponse(
                         status: .ok,

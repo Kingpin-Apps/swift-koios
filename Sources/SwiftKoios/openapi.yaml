@@ -3415,6 +3415,126 @@ components:
       bearerFormat: JWT
       description: JWT Bearer Auth token generated via https://koios.rest Profile page. Using this token value allows consumers to use higher limits than public unauthenticated requests.
   schemas:
+    LedgerDecimal:
+      description: A ledger rational sent as a JSON number, decoded exactly from its text (Foundation.Decimal via typeOverrides).
+      type: number
+    LedgerUInt64:
+      description: A non-negative ledger integer up to 2^64-1 (Swift.UInt64 via typeOverrides).
+      type: integer
+      minimum: 0
+    LedgerInt64:
+      description: A signed ledger integer (Swift.Int64 via typeOverrides).
+      type: integer
+    CostModels:
+      description: Plutus cost models keyed by language (PlutusV1, PlutusV2, PlutusV3, ...), each the ordered list of cost parameters (which can be negative).
+      type: object
+      additionalProperties:
+        type: array
+        items:
+          $ref: "#/components/schemas/LedgerInt64"
+    ParamProposal:
+      description: Protocol parameters proposed by a governance action (only the changed ones are present). Unlisted keys land in additionalProperties.
+      type: object
+      properties:
+        min_fee_a:
+          $ref: "#/components/schemas/LedgerUInt64"
+        min_fee_b:
+          $ref: "#/components/schemas/LedgerUInt64"
+        max_block_size:
+          $ref: "#/components/schemas/LedgerUInt64"
+        max_tx_size:
+          $ref: "#/components/schemas/LedgerUInt64"
+        max_bh_size:
+          $ref: "#/components/schemas/LedgerUInt64"
+        key_deposit:
+          $ref: "#/components/schemas/LedgerUInt64"
+        pool_deposit:
+          $ref: "#/components/schemas/LedgerUInt64"
+        max_epoch:
+          $ref: "#/components/schemas/LedgerUInt64"
+        optimal_pool_count:
+          $ref: "#/components/schemas/LedgerUInt64"
+        influence:
+          $ref: "#/components/schemas/LedgerDecimal"
+        monetary_expand_rate:
+          $ref: "#/components/schemas/LedgerDecimal"
+        treasury_growth_rate:
+          $ref: "#/components/schemas/LedgerDecimal"
+        decentralisation:
+          $ref: "#/components/schemas/LedgerDecimal"
+        protocol_major:
+          $ref: "#/components/schemas/LedgerUInt64"
+        protocol_minor:
+          $ref: "#/components/schemas/LedgerUInt64"
+        min_utxo_value:
+          $ref: "#/components/schemas/LedgerUInt64"
+        min_pool_cost:
+          $ref: "#/components/schemas/LedgerUInt64"
+        coins_per_utxo_size:
+          $ref: "#/components/schemas/LedgerUInt64"
+        price_mem:
+          $ref: "#/components/schemas/LedgerDecimal"
+        price_step:
+          $ref: "#/components/schemas/LedgerDecimal"
+        max_tx_ex_mem:
+          $ref: "#/components/schemas/LedgerUInt64"
+        max_tx_ex_steps:
+          $ref: "#/components/schemas/LedgerUInt64"
+        max_block_ex_mem:
+          $ref: "#/components/schemas/LedgerUInt64"
+        max_block_ex_steps:
+          $ref: "#/components/schemas/LedgerUInt64"
+        max_val_size:
+          $ref: "#/components/schemas/LedgerUInt64"
+        collateral_percent:
+          $ref: "#/components/schemas/LedgerUInt64"
+        max_collateral_inputs:
+          $ref: "#/components/schemas/LedgerUInt64"
+        pvt_motion_no_confidence:
+          $ref: "#/components/schemas/LedgerDecimal"
+        pvt_committee_normal:
+          $ref: "#/components/schemas/LedgerDecimal"
+        pvt_committee_no_confidence:
+          $ref: "#/components/schemas/LedgerDecimal"
+        pvt_hard_fork_initiation:
+          $ref: "#/components/schemas/LedgerDecimal"
+        pvtpp_security_group:
+          $ref: "#/components/schemas/LedgerDecimal"
+        dvt_motion_no_confidence:
+          $ref: "#/components/schemas/LedgerDecimal"
+        dvt_committee_normal:
+          $ref: "#/components/schemas/LedgerDecimal"
+        dvt_committee_no_confidence:
+          $ref: "#/components/schemas/LedgerDecimal"
+        dvt_update_to_constitution:
+          $ref: "#/components/schemas/LedgerDecimal"
+        dvt_hard_fork_initiation:
+          $ref: "#/components/schemas/LedgerDecimal"
+        dvt_p_p_network_group:
+          $ref: "#/components/schemas/LedgerDecimal"
+        dvt_p_p_economic_group:
+          $ref: "#/components/schemas/LedgerDecimal"
+        dvt_p_p_technical_group:
+          $ref: "#/components/schemas/LedgerDecimal"
+        dvt_p_p_gov_group:
+          $ref: "#/components/schemas/LedgerDecimal"
+        dvt_treasury_withdrawal:
+          $ref: "#/components/schemas/LedgerDecimal"
+        committee_min_size:
+          $ref: "#/components/schemas/LedgerUInt64"
+        committee_max_term_length:
+          $ref: "#/components/schemas/LedgerUInt64"
+        gov_action_lifetime:
+          $ref: "#/components/schemas/LedgerUInt64"
+        gov_action_deposit:
+          $ref: "#/components/schemas/LedgerUInt64"
+        drep_deposit:
+          $ref: "#/components/schemas/LedgerUInt64"
+        drep_activity:
+          $ref: "#/components/schemas/LedgerUInt64"
+        min_fee_ref_script_cost_per_byte:
+          $ref: "#/components/schemas/LedgerDecimal"
+      additionalProperties: true
     tip:
       description: Current tip of the chain
       type: array
@@ -3447,9 +3567,9 @@ components:
             example: Conway
             description: Cardano Era
           protocol_major:
-            $ref: "#/components/schemas/epoch_params/items/properties/protocol_major"
+            $ref: "#/components/schemas/LedgerUInt64"
           protocol_minor:
-            $ref: "#/components/schemas/epoch_params/items/properties/protocol_minor"
+            $ref: "#/components/schemas/LedgerUInt64"
           ledger_protocol:
             type: string
             example: Praos
@@ -3597,7 +3717,6 @@ components:
             example: { "decentralisation": 0.9 }
     cli_protocol_params:
       description: Get Current Protocol Parameters from node as published by cardano-cli in JSON format
-      type: object
       example:
         {
           "collateralPercentage": 150,
@@ -3621,6 +3740,129 @@ components:
           "txFeePerByte": 44,
           "utxoCostPerByte": 4310,
         }
+      type: object
+      properties:
+        collateralPercentage:
+          $ref: "#/components/schemas/LedgerUInt64"
+        committeeMaxTermLength:
+          $ref: "#/components/schemas/LedgerUInt64"
+        committeeMinSize:
+          $ref: "#/components/schemas/LedgerUInt64"
+        costModels:
+          $ref: "#/components/schemas/CostModels"
+        dRepActivity:
+          $ref: "#/components/schemas/LedgerUInt64"
+        dRepDeposit:
+          $ref: "#/components/schemas/LedgerUInt64"
+        dRepVotingThresholds:
+          type: object
+          properties:
+            committeeNoConfidence:
+              $ref: "#/components/schemas/LedgerDecimal"
+            committeeNormal:
+              $ref: "#/components/schemas/LedgerDecimal"
+            hardForkInitiation:
+              $ref: "#/components/schemas/LedgerDecimal"
+            motionNoConfidence:
+              $ref: "#/components/schemas/LedgerDecimal"
+            ppEconomicGroup:
+              $ref: "#/components/schemas/LedgerDecimal"
+            ppGovGroup:
+              $ref: "#/components/schemas/LedgerDecimal"
+            ppNetworkGroup:
+              $ref: "#/components/schemas/LedgerDecimal"
+            ppTechnicalGroup:
+              $ref: "#/components/schemas/LedgerDecimal"
+            treasuryWithdrawal:
+              $ref: "#/components/schemas/LedgerDecimal"
+            updateToConstitution:
+              $ref: "#/components/schemas/LedgerDecimal"
+        decentralization:
+          $ref: "#/components/schemas/LedgerDecimal"
+        executionUnitPrices:
+          type: object
+          properties:
+            priceMemory:
+              $ref: "#/components/schemas/LedgerDecimal"
+            priceSteps:
+              $ref: "#/components/schemas/LedgerDecimal"
+        govActionDeposit:
+          $ref: "#/components/schemas/LedgerUInt64"
+        govActionLifetime:
+          $ref: "#/components/schemas/LedgerUInt64"
+        maxBlockBodySize:
+          $ref: "#/components/schemas/LedgerUInt64"
+        maxBlockExecutionUnits:
+          type: object
+          properties:
+            memory:
+              $ref: "#/components/schemas/LedgerUInt64"
+            steps:
+              $ref: "#/components/schemas/LedgerUInt64"
+        maxBlockHeaderSize:
+          $ref: "#/components/schemas/LedgerUInt64"
+        maxCollateralInputs:
+          $ref: "#/components/schemas/LedgerUInt64"
+        maxTxExecutionUnits:
+          type: object
+          properties:
+            memory:
+              $ref: "#/components/schemas/LedgerUInt64"
+            steps:
+              $ref: "#/components/schemas/LedgerUInt64"
+        maxTxSize:
+          $ref: "#/components/schemas/LedgerUInt64"
+        maxValueSize:
+          $ref: "#/components/schemas/LedgerUInt64"
+        minFeeRefScriptCostPerByte:
+          $ref: "#/components/schemas/LedgerDecimal"
+        minPoolCost:
+          $ref: "#/components/schemas/LedgerUInt64"
+        minUTxOValue:
+          $ref: "#/components/schemas/LedgerUInt64"
+        monetaryExpansion:
+          $ref: "#/components/schemas/LedgerDecimal"
+        poolPledgeInfluence:
+          $ref: "#/components/schemas/LedgerDecimal"
+        poolRetireMaxEpoch:
+          $ref: "#/components/schemas/LedgerUInt64"
+        poolVotingThresholds:
+          type: object
+          properties:
+            committeeNoConfidence:
+              $ref: "#/components/schemas/LedgerDecimal"
+            committeeNormal:
+              $ref: "#/components/schemas/LedgerDecimal"
+            hardForkInitiation:
+              $ref: "#/components/schemas/LedgerDecimal"
+            motionNoConfidence:
+              $ref: "#/components/schemas/LedgerDecimal"
+            ppSecurityGroup:
+              $ref: "#/components/schemas/LedgerDecimal"
+        protocolVersion:
+          type: object
+          properties:
+            major:
+              $ref: "#/components/schemas/LedgerUInt64"
+            minor:
+              $ref: "#/components/schemas/LedgerUInt64"
+        stakeAddressDeposit:
+          $ref: "#/components/schemas/LedgerUInt64"
+        stakePoolDeposit:
+          $ref: "#/components/schemas/LedgerUInt64"
+        stakePoolTargetNum:
+          $ref: "#/components/schemas/LedgerUInt64"
+        treasuryCut:
+          $ref: "#/components/schemas/LedgerDecimal"
+        txFeeFixed:
+          $ref: "#/components/schemas/LedgerUInt64"
+        txFeePerByte:
+          $ref: "#/components/schemas/LedgerUInt64"
+        utxoCostPerByte:
+          $ref: "#/components/schemas/LedgerUInt64"
+        utxoCostPerWord:
+          $ref: "#/components/schemas/LedgerUInt64"
+      additionalProperties: true
     reserve_withdrawals:
       description: Array of withdrawals from reserves/treasury against stake accounts
       type: array
@@ -3661,7 +3903,7 @@ components:
           active_epoch_no:
             $ref: "#/components/schemas/pool_info/items/properties/active_epoch_no"
           margin:
-            $ref: "#/components/schemas/pool_info/items/properties/margin"
+            $ref: "#/components/schemas/LedgerDecimal"
           fixed_cost:
             $ref: "#/components/schemas/pool_info/items/properties/fixed_cost"
           pledge:
@@ -3719,9 +3961,9 @@ components:
             description: Number of delegators to the pool for that epoch snapshot
             example: 1432
           margin:
-            type: number
             description: Margin (decimal format)
             example: 0.125
+            $ref: "#/components/schemas/LedgerDecimal"
           fixed_cost:
             type: string
             description: Pool fixed cost per epoch (in numbers)
@@ -3781,9 +4023,9 @@ components:
             description: Pool VRF key hash
             example: 25efdad1bc12944d38e4e3c26c43565bec84973a812737b163b289e87d0d5ed3
           margin:
-            type: [number, "null"]
             description: Margin (decimal format)
             example: 0.1
+            $ref: "#/components/schemas/LedgerDecimal"
           fixed_cost:
             type: [string, "null"]
             description: Pool fixed cost per epoch
@@ -3884,9 +4126,9 @@ components:
             description: Amount of delegated stake to this pool at the time of epoch snapshot
             example: "64328627680963"
           sigma:
-            type: [number, "null"]
             description: Pool relative active stake share
             example: 0.0034839235
+            $ref: "#/components/schemas/LedgerDecimal"
           block_count:
             type: [number, "null"]
             description: Total pool blocks on chain
@@ -4038,7 +4280,7 @@ components:
           vrf_key_hash:
             $ref: "#/components/schemas/pool_info/items/properties/vrf_key_hash"
           margin:
-            $ref: "#/components/schemas/pool_info/items/properties/margin"
+            $ref: "#/components/schemas/LedgerDecimal"
           fixed_cost:
             $ref: "#/components/schemas/pool_info/items/properties/fixed_cost"
           pledge:
@@ -4213,25 +4455,25 @@ components:
           era:
             $ref: "#/components/schemas/era_summaries/items/properties/era"
           min_fee_a:
-            type: [number, "null"]
             description: The 'a' parameter to calculate the minimum transaction fee
             example: 44
+            $ref: "#/components/schemas/LedgerUInt64"
           min_fee_b:
-            type: [number, "null"]
             description: The 'b' parameter to calculate the minimum transaction fee
             example: 155381
+            $ref: "#/components/schemas/LedgerUInt64"
           max_block_size:
-            type: [number, "null"]
             description: The maximum block size (in bytes)
             example: 65536
+            $ref: "#/components/schemas/LedgerUInt64"
           max_tx_size:
-            type: [number, "null"]
             description: The maximum transaction size (in bytes)
             example: 16384
+            $ref: "#/components/schemas/LedgerUInt64"
           max_bh_size:
-            type: [number, "null"]
             description: The maximum block header size (in bytes)
             example: 1100
+            $ref: "#/components/schemas/LedgerUInt64"
           key_deposit:
             type: [string, "null"]
             description: The amount (in number) required for a deposit to register a stake address
@@ -4241,45 +4483,41 @@ components:
             description: The amount (in number) required for a deposit to register a stake pool
             example: "500000000"
           max_epoch:
-            type: [number, "null"]
             description: The maximum number of epochs in the future that a pool retirement is allowed to be scheduled for
             example: 18
+            $ref: "#/components/schemas/LedgerUInt64"
           optimal_pool_count:
-            type: [number, "null"]
             description: The optimal number of stake pools
             example: 500
+            $ref: "#/components/schemas/LedgerUInt64"
           influence:
-            type: [number, "null"]
-            format: double
             description: The pledge influence on pool rewards
             example: 0.3
+            $ref: "#/components/schemas/LedgerDecimal"
           monetary_expand_rate:
-            type: [number, "null"]
-            format: double
             description: The monetary expansion rate
             example: 0.003
+            $ref: "#/components/schemas/LedgerDecimal"
           treasury_growth_rate:
-            type: [number, "null"]
-            format: double
             description: The treasury growth rate
             example: 0.2
+            $ref: "#/components/schemas/LedgerDecimal"
           decentralisation:
-            type: [number, "null"]
-            format: double
             description: The decentralisation parameter (1 fully centralised, 0 fully decentralised)
             example: 0.1
+            $ref: "#/components/schemas/LedgerDecimal"
           extra_entropy:
             type: [string, "null"]
             description: The hash of 32-byte string of extra random-ness added into the protocol's entropy pool
             example: d982e06fd33e7440b43cefad529b7ecafbaa255e38178ad4189a37e4ce9bf1fa
           protocol_major:
-            type: [number, "null"]
             description: The protocol major version
             example: 10
+            $ref: "#/components/schemas/LedgerUInt64"
           protocol_minor:
-            type: [number, "null"]
             description: The protocol minor version
             example: 0
+            $ref: "#/components/schemas/LedgerUInt64"
           min_utxo_value:
             type: [string, "null"]
             description: The minimum value of a UTxO entry
@@ -4297,119 +4535,117 @@ components:
             description: The hash of the first block where these parameters are valid
             example: f9dc2a2fc3a2db09a71af007a740261de585afc9e3022b8e30535592ff4dd9e5
           cost_models:
-            type: [object, "null"]
             description: The per language cost model in JSON
             example: null
+            $ref: "#/components/schemas/CostModels"
           price_mem:
-            type: [number, "null"]
-            format: double
             description: The per word cost of script memory usage
             example: 0.0577
+            $ref: "#/components/schemas/LedgerDecimal"
           price_step:
-            type: [number, "null"]
-            format: double
             description: The cost of script execution step usage
             example: 7.21e-05
+            $ref: "#/components/schemas/LedgerDecimal"
           max_tx_ex_mem:
-            type: [number, "null"]
             description: The maximum number of execution memory allowed to be used in a single transaction
             example: 10000000
+            $ref: "#/components/schemas/LedgerUInt64"
           max_tx_ex_steps:
-            type: [number, "null"]
             description: The maximum number of execution steps allowed to be used in a single transaction
             example: 10000000000
+            $ref: "#/components/schemas/LedgerUInt64"
           max_block_ex_mem:
-            type: [number, "null"]
             description: The maximum number of execution memory allowed to be used in a single block
             example: 50000000
+            $ref: "#/components/schemas/LedgerUInt64"
           max_block_ex_steps:
-            type: [number, "null"]
             description: The maximum number of execution steps allowed to be used in a single block
             example: 40000000000
+            $ref: "#/components/schemas/LedgerUInt64"
           max_val_size:
-            type: [number, "null"]
             description: The maximum Val size
             example: 5000
+            $ref: "#/components/schemas/LedgerUInt64"
           collateral_percent:
-            type: [number, "null"]
             description: The percentage of the tx fee which must be provided as collateral when including non-native scripts
             example: 150
+            $ref: "#/components/schemas/LedgerUInt64"
           max_collateral_inputs:
-            type: [number, "null"]
             description: The maximum number of collateral inputs allowed in a transaction
             example: 3
+            $ref: "#/components/schemas/LedgerUInt64"
           coins_per_utxo_size:
             type: [string, "null"]
             description: The cost per UTxO size
             example: "34482"
           pvt_motion_no_confidence:
-            type: [number, "null"]
             description: Pool Voting threshold for motion of no-confidence.
             example: 0.6
+            $ref: "#/components/schemas/LedgerDecimal"
           pvt_committee_normal:
-            type: [number, "null"]
             description: Pool Voting threshold for new committee/threshold (normal state).
             example: 0.65
+            $ref: "#/components/schemas/LedgerDecimal"
           pvt_committee_no_confidence:
-            type: [number, "null"]
             description: Pool Voting threshold for new committee/threshold (state of no-confidence).
             example: 0.65
+            $ref: "#/components/schemas/LedgerDecimal"
           pvt_hard_fork_initiation:
-            type: [number, "null"]
             description: Pool Voting threshold for hard-fork initiation.
             example: 0.51
+            $ref: "#/components/schemas/LedgerDecimal"
           dvt_motion_no_confidence:
-            type: [number, "null"]
             description: DRep Vote threshold for motion of no-confidence.
             example: 0.67
+            $ref: "#/components/schemas/LedgerDecimal"
           dvt_committee_normal:
-            type: [number, "null"]
             description: DRep Vote threshold for new committee/threshold (normal state).
             example: 0.67
+            $ref: "#/components/schemas/LedgerDecimal"
           dvt_committee_no_confidence:
-            type: [number, "null"]
             description: DRep Vote threshold for new committee/threshold (state of no-confidence).
             example: 0.65
+            $ref: "#/components/schemas/LedgerDecimal"
           dvt_update_to_constitution:
-            type: [number, "null"]
             description: DRep Vote threshold for update to the Constitution.
             example: 0.75
+            $ref: "#/components/schemas/LedgerDecimal"
           dvt_hard_fork_initiation:
-            type: [number, "null"]
             description: DRep Vote threshold for hard-fork initiation.
             example: 0.6
+            $ref: "#/components/schemas/LedgerDecimal"
           dvt_p_p_network_group:
-            type: [number, "null"]
             description: DRep Vote threshold for protocol parameter changes, network group.
             example: 0.67
+            $ref: "#/components/schemas/LedgerDecimal"
           dvt_p_p_economic_group:
-            type: [number, "null"]
             description: DRep Vote threshold for protocol parameter changes, economic group.
             example: 0.67
+            $ref: "#/components/schemas/LedgerDecimal"
           dvt_p_p_technical_group:
-            type: [number, "null"]
             description: DRep Vote threshold for protocol parameter changes, technical group.
             example: 0.67
+            $ref: "#/components/schemas/LedgerDecimal"
           dvt_p_p_gov_group:
-            type: [number, "null"]
             description: DRep Vote threshold for protocol parameter changes, governance group.
             example: 0.75
+            $ref: "#/components/schemas/LedgerDecimal"
           dvt_treasury_withdrawal:
-            type: [number, "null"]
             description: DRep Vote threshold for treasury withdrawal.
             example: 0.67
+            $ref: "#/components/schemas/LedgerDecimal"
           committee_min_size:
-            type: [number, "null"]
             description: Minimal constitutional committee size.
             example: 5
+            $ref: "#/components/schemas/LedgerUInt64"
           committee_max_term_length:
-            type: [number, "null"]
             description: Constitutional committee term limits.
             example: 146
+            $ref: "#/components/schemas/LedgerUInt64"
           gov_action_lifetime:
-            type: [number, "null"]
             description: Governance action expiration.
             example: 14
+            $ref: "#/components/schemas/LedgerUInt64"
           gov_action_deposit:
             type: [string, "null"]
             description: Governance action deposit.
@@ -4419,30 +4655,30 @@ components:
             description: DRep deposit amount.
             example: 500000000
           drep_activity:
-            type: [number, "null"]
             description: DRep activity period.
             example: 20
+            $ref: "#/components/schemas/LedgerUInt64"
           pvtpp_security_group:
-            type: [number, "null"]
             description: Pool Voting threshold for protocol parameter changes, security group.
             example: 0.6
+            $ref: "#/components/schemas/LedgerDecimal"
           min_fee_ref_script_cost_per_byte:
-            type: [number, "null"]
             description: Minimum Fee for Reference Script cost pre byte
             example: 15
+            $ref: "#/components/schemas/LedgerDecimal"
     epoch_block_protocols:
       description: Array of distinct block protocol versions counts in epoch
       type: array
       items:
         properties:
           proto_major:
-            type: number
             description: Protocol major version
             example: 6
+            $ref: "#/components/schemas/LedgerUInt64"
           proto_minor:
-            type: number
             description: Protocol major version
             example: 2
+            $ref: "#/components/schemas/LedgerUInt64"
           era:
             $ref: "#/components/schemas/era_summaries/items/properties/era"
           blocks:
@@ -4501,9 +4737,9 @@ components:
             description: Counter value of the operational certificate used to create this block
             example: 5
           proto_major:
-            $ref: "#/components/schemas/epoch_params/items/properties/protocol_major"
+            $ref: "#/components/schemas/LedgerUInt64"
           proto_minor:
-            $ref: "#/components/schemas/epoch_params/items/properties/protocol_minor"
+            $ref: "#/components/schemas/LedgerUInt64"
           parent_hash:
             type: string
             description: Previous Hash of the current block
@@ -4543,9 +4779,9 @@ components:
           pool:
             $ref: "#/components/schemas/blocks/items/properties/pool"
           proto_major:
-            $ref: "#/components/schemas/epoch_params/items/properties/protocol_major"
+            $ref: "#/components/schemas/LedgerUInt64"
           proto_minor:
-            $ref: "#/components/schemas/epoch_params/items/properties/protocol_minor"
+            $ref: "#/components/schemas/LedgerUInt64"
           total_output:
             type: [string, "null"]
             description: Total output of the block (in number)
@@ -5341,9 +5577,17 @@ components:
                           type: object
                           properties:
                             steps:
-                              $ref: "#/components/schemas/script_redeemers/items/properties/redeemers/items/properties/unit_steps"
+                              # exact-numbers: inlined from script_redeemers/items/properties/redeemers/items/properties/unit_steps
+                              anyOf:
+                                - type: string
+                                - $ref: "#/components/schemas/LedgerUInt64"
+                              # exact-numbers: end
                             mem:
-                              $ref: "#/components/schemas/script_redeemers/items/properties/redeemers/items/properties/unit_mem"
+                              # exact-numbers: inlined from script_redeemers/items/properties/redeemers/items/properties/unit_mem
+                              anyOf:
+                                - type: string
+                                - $ref: "#/components/schemas/LedgerUInt64"
+                              # exact-numbers: end
                         datum:
                           type: object
                           properties:
@@ -5399,7 +5643,7 @@ components:
                 withdrawal:
                   $ref: "#/components/schemas/proposal_list/items/properties/withdrawal"
                 param_proposal:
-                  $ref: "#/components/schemas/proposal_list/items/properties/param_proposal"
+                  $ref: "#/components/schemas/ParamProposal"
     tx_cbor:
       description: Raw Transaction(s) in CBOR format
       items:
@@ -6374,8 +6618,8 @@ components:
                   example: "31235800000"
           param_proposal:
             description: If not null, the proposed new parameter set
-            type: [object, "null"]
             example: { "key_deposit": 1000000 }
+            $ref: "#/components/schemas/ParamProposal"
     voter_proposal_list:
       description: List of all governance action proposals where specified credential(DRep, SPO or Committee member) has cast a vote
       type: array
@@ -6589,11 +6833,11 @@ components:
         proposal_index:
           $ref: "#/components/schemas/proposal_list/items/properties/proposal_index"
         quorum_numerator:
-          type: number
           example: 67
+          $ref: "#/components/schemas/LedgerUInt64"
         quorum_denominator:
-          type: number
           example: 100
+          $ref: "#/components/schemas/LedgerUInt64"
         members:
           description: Array of all members part of active governance committee
           type: array
@@ -6687,19 +6931,17 @@ components:
                 tx_index:
                   $ref: "#/components/schemas/utxo_infos/items/properties/tx_index"
                 unit_mem:
-                  anyOf:
-                    - type: string
-                    - type: number
-                    - type: "null"
                   description: The budget in Memory to run a script
                   example: 520448
-                unit_steps:
                   anyOf:
                     - type: string
-                    - type: number
-                    - type: "null"
+                    - $ref: "#/components/schemas/LedgerUInt64"
+                unit_steps:
                   description: The budget in Cpu steps to run a script
                   example: 211535239
+                  anyOf:
+                    - type: string
+                    - $ref: "#/components/schemas/LedgerUInt64"
                 fee:
                   type: string
                   description: The budget in fees to run a script - the fees depend on the ExUnits and the current prices

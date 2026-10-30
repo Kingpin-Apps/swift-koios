@@ -13,6 +13,10 @@ test:
 release:
     swift build -c release
 
+# Point ledger numbers in the vendored spec at exact types (idempotent)
+exact-numbers:
+    python3 scripts/exact-numbers.py
+
 # Update changelog
 changelog:
 	cz ch

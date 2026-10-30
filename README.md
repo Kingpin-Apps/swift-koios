@@ -346,6 +346,10 @@ swift test
 swift build
 ```
 
+### Exact ledger numbers
+
+After refreshing `Sources/SwiftKoios/openapi.yaml` from upstream, run `just exact-numbers` (`python3 scripts/exact-numbers.py`). It points protocol parameters, pool margins, cost models and similar ledger values at named schemas that decode as `Decimal`, `UInt64` and `Int64` instead of `Double`; it is idempotent.
+
 ## Documentation
 
 ### Official Koios Documentation

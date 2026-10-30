@@ -71,40 +71,34 @@ struct KoiosTests {
         let cliProtocolParams = try await koios.client.cliProtocolParams()
         let protocolParams = try cliProtocolParams.ok.body.json
         
-        // Validate key protocol parameters by accessing the value property directly
-        #expect(protocolParams.value["collateralPercentage"] as? Int == 150)
-        #expect(protocolParams.value["maxTxSize"] as? Int == 16384)
-        #expect(protocolParams.value["minFeeRefScriptCostPerByte"] as? Int == 15)
-        #expect(protocolParams.value["minPoolCost"] as? Int == 170000000)
-        #expect(protocolParams.value["monetaryExpansion"] as? Double == 0.003)
-        #expect(protocolParams.value["poolPledgeInfluence"] as? Double == 0.3)
-        #expect(protocolParams.value["poolRetireMaxEpoch"] as? Int == 18)
-        #expect(protocolParams.value["stakeAddressDeposit"] as? Int == 2000000)
-        #expect(protocolParams.value["stakePoolDeposit"] as? Int == 500000000)
-        #expect(protocolParams.value["stakePoolTargetNum"] as? Int == 500)
-        #expect(protocolParams.value["treasuryCut"] as? Double == 0.2)
-        #expect(protocolParams.value["txFeeFixed"] as? Int == 155381)
-        #expect(protocolParams.value["txFeePerByte"] as? Int == 44)
-        #expect(protocolParams.value["utxoCostPerByte"] as? Int == 4310)
-        
+        // Validate key protocol parameters through the typed schema
+        #expect(protocolParams.collateralPercentage == 150)
+        #expect(protocolParams.maxTxSize == 16384)
+        #expect(protocolParams.minFeeRefScriptCostPerByte == 15)
+        #expect(protocolParams.minPoolCost == 170000000)
+        #expect(protocolParams.monetaryExpansion == Decimal(string: "0.003"))
+        #expect(protocolParams.poolPledgeInfluence == Decimal(string: "0.3"))
+        #expect(protocolParams.poolRetireMaxEpoch == 18)
+        #expect(protocolParams.stakeAddressDeposit == 2000000)
+        #expect(protocolParams.stakePoolDeposit == 500000000)
+        #expect(protocolParams.stakePoolTargetNum == 500)
+        #expect(protocolParams.treasuryCut == Decimal(string: "0.2"))
+        #expect(protocolParams.txFeeFixed == 155381)
+        #expect(protocolParams.txFeePerByte == 44)
+        #expect(protocolParams.utxoCostPerByte == 4310)
+
         // Validate Conway era parameters
-        #expect(protocolParams.value["dRepActivity"] as? Int == 20)
-        #expect(protocolParams.value["dRepDeposit"] as? Int == 500000000)
-        #expect(protocolParams.value["govActionDeposit"] as? Int == 100000000000)
-        #expect(protocolParams.value["govActionLifetime"] as? Int == 6)
-        
-        // Validate nested objects exist
-        let protocolVersionDict = protocolParams.value["protocolVersion"] as? [String: Any]
-        #expect(protocolVersionDict != nil)
-        #expect(protocolVersionDict!["major"] as? Int == 10)
-        #expect(protocolVersionDict!["minor"] as? Int == 0)
-        
-        let executionPricesDict = protocolParams.value["executionUnitPrices"] as? [String: Any]
-        #expect(executionPricesDict != nil)
-        #expect(executionPricesDict!["priceMemory"] as? Double == 0.0577)
-        #expect(executionPricesDict!["priceSteps"] as? Double == 0.0000721)
-        
-        print("CLI Protocol Params test passed! Protocol version: \(protocolVersionDict!["major"] as? Int ?? 0).\(protocolVersionDict!["minor"] as? Int ?? 0)")
+        #expect(protocolParams.dRepActivity == 20)
+        #expect(protocolParams.dRepDeposit == 500000000)
+        #expect(protocolParams.govActionDeposit == 100000000000)
+        #expect(protocolParams.govActionLifetime == 6)
+
+        // Validate nested objects
+        #expect(protocolParams.protocolVersion?.major == 10)
+        #expect(protocolParams.protocolVersion?.minor == 0)
+        #expect(protocolParams.executionUnitPrices?.priceMemory == Decimal(string: "0.0577"))
+        #expect(protocolParams.executionUnitPrices?.priceSteps == Decimal(string: "0.0000721"))
+        #expect(protocolParams.maxTxExecutionUnits?.steps == 10000000000)
     }
     
     @Test("Test ogmios EvaluateTx")

@@ -3,6 +3,13 @@ generate:
   - client
 accessModifier: public
 namingStrategy: idiomatic
+additionalImports:
+  - Foundation
 additionalFileComments:
   - "swift-format-ignore-file"
   - "swiftlint:disable all"
+typeOverrides:
+  schemas:
+    LedgerDecimal: Foundation.Decimal
+    LedgerUInt64: Swift.UInt64
+    LedgerInt64: Swift.Int64
