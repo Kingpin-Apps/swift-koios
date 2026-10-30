@@ -348,7 +348,7 @@ swift build
 
 ### Exact ledger numbers
 
-After refreshing `Sources/SwiftKoios/openapi.yaml` from upstream, run `just exact-numbers` (`python3 scripts/exact-numbers.py`). It points protocol parameters, pool margins, cost models and similar ledger values at named schemas that decode as `Decimal`, `UInt64` and `Int64` instead of `Double`; it is idempotent.
+After refreshing `Sources/SwiftKoios/openapi.yaml` from upstream, run `just exact-numbers` (`python3 scripts/exact-numbers.py`). It points protocol parameters, pool margins, cost models and similar ledger values at named schemas that decode as `Decimal`, `UInt64` and `Int64` instead of `Double`. It also inlines every deep `$ref` (a ref into another schema's `items`/`properties`, which the generator would leave as `OpenAPIValueContainer`) and rewrites OpenAPI 3.1 `anyOf: [X, {type: "null"}]` (which the generator drops) as X with a nullable `type`, then fails if any of either is left. It is idempotent.
 
 ## Documentation
 

@@ -13,7 +13,7 @@ test:
 release:
     swift build -c release
 
-# Point ledger numbers in the vendored spec at exact types (idempotent)
+# Point ledger numbers in the vendored spec at exact types, inline deep $refs, fix nullable anyOfs (idempotent)
 exact-numbers:
     python3 scripts/exact-numbers.py
 

@@ -9,7 +9,10 @@ which also stores numbers as `Double`). This script adds a few named schemas
 that `openapi-generator-config.yaml` overrides to `Foundation.Decimal`,
 `Swift.UInt64` and `Swift.Int64`, and points the ledger fields at them. Deep
 `$ref`s into a changed field (which the generator cannot resolve) are rewritten
-to the field's new definition so they get the exact type too.
+to the field's new definition so they get the exact type too. Every other
+deep `$ref` is then inlined as well, and OpenAPI 3.1 `anyOf: [X, {type: null}]`
+(which the generator drops) becomes X with `"null"` in its `type`, so those
+fields get their real types instead of `OpenAPIValueContainer` or nothing.
 
 It edits the YAML as text (Python 3 standard library only), keeps every
 field's description and example, and is idempotent: run it after every spec refresh.
@@ -342,6 +345,273 @@ def rewrite_deep_refs(lines, target, body):
         i += 1
 
 
+# ---------------------------------------------------------------------------
+# Deep `$ref`s and OpenAPI 3.1 nullable `anyOf`s
+#
+# swift-openapi-generator (via OpenAPIKit) only resolves `$ref`s of the form
+# `#/components/schemas/<Name>`; a ref that goes deeper (into `items` or
+# `properties`) parses as an empty schema and generates an untyped
+# `OpenAPIValueContainer`. And it drops a property whose schema is
+# `anyOf: [X, {type: "null"}]` altogether. Every deep ref is inlined (the
+# referring site's own keys, such as `description`, win over the target's), a
+# single-member `allOf` around one is collapsed, and `anyOf: [X, null]` becomes
+# X with `"null"` added to its `type` (the OpenAPI 3.1 spelling of `nullable`,
+# which OpenAPIKit reads without a warning). Inlining repeats until no deep ref
+# is left, so targets that are themselves deep refs or nullable anyOfs resolve.
+# ---------------------------------------------------------------------------
+
+SCHEMA_REF = re.compile(r"""^\$ref:\s*["']?#/components/schemas/([^"'\s]+)["']?\s*$""")
+NULL_ITEM = re.compile(r"""^-\s+type:\s*["']?null["']?\s*$""")
+
+# Properties that upstream spells `anyOf: [X, null]`; each must end up with a
+# nullable `type`, or the run fails (catches upstream renames and new shapes).
+EXPECTED_NULLABLE = {
+    "address_info/items/properties/stake_address": "string",
+    "address_list/items/properties/stake_address": "string",
+    "address_list/items/properties/stake_address_hex": "string",
+    "account_rewards/items/properties/rewards/items/properties/pool_id": "string",
+    "account_reward_history/items/properties/pool_id_bech32": "string",
+    "block_tx_info/items/properties/inputs": "array",
+    "tx_info/items/properties/collateral_inputs": "array",
+    "tx_info/items/properties/reference_inputs": "array",
+}
+
+
+def deep_target(line):
+    """The `<Name>/...` path of a deep schema ref on this (stripped) line, else None."""
+    m = SCHEMA_REF.match(line.strip())
+    return m.group(1) if m and "/" in m.group(1) else None
+
+
+def child_key(lines, lo, hi, key):
+    """Index of `key:` among the direct children of the block lines[lo:hi], else None."""
+    ind = next((indent_of(l) for l in lines[lo:hi] if is_content(l)), None)
+    pattern = re.compile(r"\s*" + re.escape(key) + r":\s*(#.*)?$")
+    return next(
+        (j for j in range(lo, hi)
+         if is_content(lines[j]) and indent_of(lines[j]) == ind and pattern.match(lines[j])),
+        None,
+    )
+
+
+def locate_schema(lines, path, depth=0):
+    """(key line, block end) of components/schemas/<path>, following `$ref`s on the way."""
+    if depth > 50:
+        raise SystemExit(f"exact-numbers: $ref cycle while resolving {path}")
+    segs = path.split("/")
+    start, end = find(lines, ["components", "schemas", segs[0]])
+    for k, seg in enumerate(segs[1:], start=1):
+        j = child_key(lines, start + 1, end, seg)
+        if j is None:
+            ind = next((indent_of(l) for l in lines[start + 1 : end] if is_content(l)), None)
+            ref = next((l for l in lines[start + 1 : end]
+                        if is_content(l) and indent_of(l) == ind and SCHEMA_REF.match(l.strip())), None)
+            if ref is None:
+                raise SystemExit(f"exact-numbers: cannot resolve #/components/schemas/{path}")
+            rest = "/".join([SCHEMA_REF.match(ref.strip()).group(1)] + segs[k:])
+            return locate_schema(lines, rest, depth + 1)
+        start, end = j, block_end(lines, j)
+    return start, end
+
+
+def dedent(block):
+    """Strip the common indent of a block's content lines; drop surrounding blank lines."""
+    content = [l for l in block if is_content(l)]
+    if not content:
+        return []
+    ind = min(indent_of(l) for l in content)
+    out = [(l[ind:] if indent_of(l) >= ind else l.lstrip()) if l.strip() else "" for l in block]
+    while out and not out[0].strip():
+        out.pop(0)
+    while out and not out[-1].strip():
+        out.pop()
+    return out
+
+
+def entries(block):
+    """Split dedented mapping lines into an ordered list of (key, lines)."""
+    out = []
+    for line in block:
+        if line.startswith("#"):
+            continue  # a comment between keys is about the source location
+        if is_content(line) and indent_of(line) == 0:
+            if line.startswith("- "):
+                raise SystemExit(f"exact-numbers: unexpected list item in a mapping: {line!r}")
+            out.append([line.split(":", 1)[0].strip(), [line]])
+        elif out:
+            out[-1][1].append(line)
+        # top-level comments before the first key are dropped
+    return [(k, v) for k, v in out]
+
+
+def list_items(entry_lines):
+    """The items (dedented to mappings) of a `key:` entry whose value is a block list."""
+    body = dedent(entry_lines[1:])
+    items = []
+    for line in body:
+        if is_content(line) and indent_of(line) == 0:
+            if not line.startswith("- "):
+                raise SystemExit(f"exact-numbers: expected a list item, got {line!r}")
+            items.append(["  " + line[2:]])
+        elif items:
+            items[-1].append(line)
+    return [dedent(i) for i in items]
+
+
+def merge(target, site):
+    """Target entries overlaid with the site's (the site's keys win)."""
+    site_keys = dict(site)
+    out = [(k, site_keys.pop(k, v)) for k, v in target]
+    return out + [(k, v) for k, v in site if k in site_keys]
+
+
+def make_nullable(ents, where):
+    for idx, (k, v) in enumerate(ents):
+        if k != "type":
+            continue
+        value = v[0].split(":", 1)[1].strip()
+        if value.startswith("["):
+            types = [t.strip().strip("\"'") for t in value.strip("[]").split(",")]
+        else:
+            types = [value.strip("\"'")]
+        if "null" not in types:
+            types.append("null")
+        rendered = ", ".join('"null"' if t == "null" else t for t in types)
+        ents[idx] = ("type", [f"type: [{rendered}]"] + v[1:])
+        return ents
+    raise SystemExit(f"exact-numbers: anyOf with null at {where} has no `type` to make nullable")
+
+
+def normalize(lines, ents, where, depth=0):
+    """Resolve a mapping's top-level deep ref, single allOf and nullable anyOf."""
+    if depth > 50:
+        raise SystemExit(f"exact-numbers: $ref cycle at {where}")
+    keys = dict(ents)
+    if "$ref" in keys and deep_target(keys["$ref"][0]):
+        path = deep_target(keys["$ref"][0])
+        start, end = locate_schema(lines, path)
+        target = normalize(lines, entries(dedent(lines[start + 1 : end])), path, depth + 1)
+        return normalize(lines, merge(target, [e for e in ents if e[0] != "$ref"]), where, depth + 1)
+    if "allOf" in keys:
+        items = list_items(keys["allOf"])
+        if len(items) == 1 and deep_target(items[0][0]) and len(entries(items[0])) == 1:
+            inner = normalize(lines, entries(items[0]), where, depth + 1)
+            return normalize(lines, merge(inner, [e for e in ents if e[0] != "allOf"]), where, depth + 1)
+    if "anyOf" in keys:
+        items = list_items(keys["anyOf"])
+        nulls = [i for i in items if len(i) == 1 and NULL_ITEM.match("- " + i[0].strip())]
+        if nulls:
+            others = [i for i in items if i not in nulls]
+            if len(others) != 1:
+                raise SystemExit(f"exact-numbers: anyOf with null and {len(others)} other members at {where}")
+            other = entries(others[0])
+            if "$ref" in dict(other) and not deep_target(dict(other)["$ref"][0]):
+                raise SystemExit(f"exact-numbers: anyOf [named $ref, null] at {where} is not handled")
+            inner = normalize(lines, other, where, depth + 1)
+            merged = merge(inner, [e for e in ents if e[0] != "anyOf"])
+            return make_nullable(merged, where)
+    return ents
+
+
+def render(ents, ind, dash=False):
+    out = []
+    for k, v in ents:
+        out += v
+    pad = " " * ind
+    rendered = [pad + l if l.strip() else "" for l in out]
+    if dash and rendered:
+        rendered[0] = " " * (ind - 2) + "- " + rendered[0][ind:]
+    return rendered
+
+
+def needs_work(lines, i):
+    """Whether line i is the first key of a mapping (or list item) normalize would change."""
+    s = lines[i].strip()
+    if deep_target(s.removeprefix("- ")):
+        return True
+    if s in ("anyOf:", "allOf:", "- anyOf:", "- allOf:"):
+        end = block_end(lines, i)
+        body = [l.strip() for l in lines[i + 1 : end] if is_content(l)]
+        if s.endswith("anyOf:"):
+            return any(NULL_ITEM.match(b) for b in body)
+        items = [b for b in body if b.startswith("- ")]
+        return len(items) == 1 and deep_target(items[0][2:]) is not None and len(body) == 1
+    return False
+
+
+def mapping_bounds(lines, i):
+    """(start, end, indent, is_list_item) of the mapping holding the key on line i."""
+    line = lines[i]
+    if line.strip().startswith("- "):
+        ind = indent_of(line) + 2
+        start = i
+        end = i + 1
+        while end < len(lines) and not (is_content(lines[end]) and indent_of(lines[end]) < ind):
+            end += 1
+        while end - 1 > start and not lines[end - 1].strip():
+            end -= 1
+        return start, end, ind, True
+    ind = indent_of(line)
+    start = i
+    while start - 1 >= 0 and (not is_content(lines[start - 1]) or indent_of(lines[start - 1]) >= ind):
+        if is_content(lines[start - 1]) and indent_of(lines[start - 1]) == ind and lines[start - 1].strip().startswith("- "):
+            break
+        start -= 1
+    while start < i and not is_content(lines[start]):
+        start += 1
+    if start - 1 >= 0 and lines[start - 1].strip().startswith("- ") and indent_of(lines[start - 1]) + 2 == ind:
+        start -= 1
+        is_item = True
+    else:
+        is_item = False
+    end = i + 1
+    while end < len(lines) and not (is_content(lines[end]) and (indent_of(lines[end]) < ind or (
+            indent_of(lines[end]) == ind and lines[end].strip().startswith("- ")))):
+        end += 1
+    while end - 1 > i and not lines[end - 1].strip():
+        end -= 1
+    return start, end, ind, is_item
+
+
+def resolve_refs(lines):
+    """Inline every deep `$ref` and rewrite `anyOf: [X, null]`. Returns the number of sites."""
+    fixed, i, guard = 0, 0, 0
+    while i < len(lines):
+        if not is_content(lines[i]) or not needs_work(lines, i):
+            i += 1
+            continue
+        guard += 1
+        if guard > 100000:
+            raise SystemExit("exact-numbers: deep $ref inlining does not terminate")
+        start, end, ind, is_item = mapping_bounds(lines, i)
+        block = lines[start:end]
+        if is_item:
+            block = [" " * ind + block[0].lstrip()[2:]] + block[1:]
+        ents = entries(dedent(block))
+        new = render(normalize(lines, ents, f"line {i + 1}"), ind, dash=is_item)
+        if new == lines[start:end]:
+            raise SystemExit(f"exact-numbers: cannot rewrite the schema at line {i + 1}: {lines[i].strip()}")
+        lines[start:end] = new
+        fixed += 1
+        i = start
+    return fixed
+
+
+def check_resolved(lines):
+    left = [n + 1 for n, l in enumerate(lines)
+            if is_content(l) and (deep_target(l.strip().removeprefix("- ")) or NULL_ITEM.match(l.strip()))]
+    if left:
+        raise SystemExit(f"exact-numbers: unresolved deep $ref or null anyOf at lines {left[:10]}")
+    for path, kind in EXPECTED_NULLABLE.items():
+        start, end = find(lines, ["components", "schemas"] + path.split("/"))
+        types = [l.split(":", 1)[1].strip() for l in lines[start + 1 : end]
+                 if is_content(l) and indent_of(l) == indent_of(lines[start]) + 2
+                 and l.strip().startswith("type:")]
+        got = types[0] if types else None
+        if got != f'[{kind}, "null"]':
+            raise SystemExit(f"exact-numbers: expected {path} to be type [{kind}, null], got {got}")
+
+
 def main():
     spec = Path(sys.argv[1]) if len(sys.argv) > 1 else DEFAULT_SPEC
     text = spec.read_text()
@@ -364,6 +634,12 @@ def main():
 
     # 3. cli_protocol_params gets a typed body.
     set_body(lines, ["components", "schemas", "cli_protocol_params"], expand(CLI_PROTOCOL_PARAMS))
+
+    # 4. Every other deep `$ref` is inlined, and nullable anyOfs become nullable types.
+    resolved = resolve_refs(lines)
+    check_resolved(lines)
+    if resolved:
+        print(f"Inlined or made nullable {resolved} schema(s)")
 
     new_text = "\n".join(lines)
     if new_text != text:
