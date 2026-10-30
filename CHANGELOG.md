@@ -1,3 +1,14 @@
+## 0.3.0 (2026-10-30)
+
+### Feat
+
+- decode governance descriptions and epoch/slot/index fields exactly
+- decode ledger numbers exactly
+
+### Fix
+
+- type nullable and cross-referenced fields
+
 ## 0.2.2 (2026-09-03)
 
 ### Fix
