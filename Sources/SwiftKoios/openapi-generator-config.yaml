@@ -13,3 +13,4 @@ typeOverrides:
     LedgerDecimal: Foundation.Decimal
     LedgerUInt64: Swift.UInt64
     LedgerInt64: Swift.Int64
+    LedgerJSON: SwiftKoios.LedgerJSON

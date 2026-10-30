@@ -223,7 +223,7 @@ struct NullableAndCrossReferencedFieldsTests {
         }
         if let last = reference?.last {
             #expect(last.txHash?.hasPrefix("ee") == true)
-            #expect(last.txIndex == Double((shape.reference ?? 0) - 1))
+            #expect(last.txIndex == UInt64((shape.reference ?? 0) - 1))
             #expect(last.value == "5000000")
         }
     }
@@ -266,7 +266,7 @@ struct NullableAndCrossReferencedFieldsTests {
             #"[{"epoch_no":210,"epoch_slot":7845,"tx_hash":"\#(Self.txHash)","block_hash":"f6192a1a","block_height":4500000,"amount":"1000000","stake_address":"\#(Self.stakeAddress)","earned_epoch":210,"spendable_epoch":212}]"#
         )
         let entry = try #require(withdrawals.first)
-        let earned: Double? = entry.earnedEpoch
+        let earned: UInt64? = entry.earnedEpoch
         #expect(earned == 210)
         #expect(entry.spendableEpoch == 212)
         #expect(entry.stakeAddress == Self.stakeAddress)

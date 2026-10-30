@@ -53,6 +53,8 @@ additionalProperties:
   type: array
   items:
     $ref: "#/components/schemas/LedgerInt64\"""",
+    "LedgerJSON": """\
+description: Free-form JSON carrying ledger values (governance action descriptions), with numbers decoded exactly (LedgerJSON via typeOverrides).""",
     "ParamProposal": """\
 description: Protocol parameters proposed by a governance action (only the changed ones are present). Unlisted keys land in additionalProperties.
 type: object
@@ -225,6 +227,9 @@ FIELDS = (
         ("committee_info/properties/quorum_numerator", U64),
         ("committee_info/properties/quorum_denominator", U64),
         ("proposal_list/items/properties/param_proposal", [ref("ParamProposal")]),
+        ("proposal_list/items/properties/proposal_description", [ref("LedgerJSON")]),
+        ("voter_proposal_list/items/properties/proposal_description", [ref("LedgerJSON")]),
+        ("tx_info/items/properties/proposal_procedures/items/properties/description", [ref("LedgerJSON")]),
         ("script_redeemers/items/properties/redeemers/items/properties/unit_mem", UNIT_BUDGET),
         ("script_redeemers/items/properties/redeemers/items/properties/unit_steps", UNIT_BUDGET),
     ]
@@ -612,6 +617,55 @@ def check_resolved(lines):
             raise SystemExit(f"exact-numbers: expected {path} to be type [{kind}, null], got {got}")
 
 
+# Property names that upstream types as `number` but are always non-negative
+# integers (epochs, slots, indexes, op-cert counters). Every schema property
+# with one of these names and type `number` (nullable or not) is pointed at
+# LedgerUInt64; nullability is left to the property's optionality.
+INTEGER_NAMES = {
+    "epoch_no", "abs_slot", "epoch_slot", "absolute_slot", "active_epoch_no",
+    "retiring_epoch", "earned_epoch", "spendable_epoch", "epoch", "expires_epoch_no",
+    "proposed_epoch", "ratified_epoch", "enacted_epoch", "dropped_epoch", "expired_epoch",
+    "expiration", "expiration_epoch", "tx_index", "index", "cert_index",
+    "proposal_index", "op_cert_counter", "tx_block_index",
+}
+NUMBER_TYPE = re.compile(r"""^type:\s*(number|\[number,\s*["']?null["']?\])\s*$""")
+
+
+def integer_fields(lines):
+    """Point number-typed epoch/slot/index properties at LedgerUInt64. Returns names seen."""
+    schemas, end = find(lines, ["components", "schemas"])
+    seen, i = set(), schemas + 1
+    while i < end:
+        line = lines[i]
+        m = re.match(r"^(\s*)([A-Za-z_][A-Za-z0-9_]*):\s*$", line)
+        if m and m.group(2) in INTEGER_NAMES:
+            bend = block_end(lines, i)
+            ind = indent_of(line) + 2
+            body = [l for l in lines[i + 1 : bend] if is_content(l) and indent_of(l) == ind]
+            if any(NUMBER_TYPE.match(l.strip()) for l in body):
+                kept = kept_lines(lines[i + 1 : bend], ind)
+                new = kept + [" " * ind + U64[0]]
+                lines[i + 1 : bend] = new
+                end += len(new) - (bend - i - 1)
+                seen.add(m.group(2))
+            elif any(l.strip() == U64[0] for l in body):
+                seen.add(m.group(2))
+        i += 1
+    missing = INTEGER_NAMES - seen
+    if missing:
+        raise SystemExit(f"exact-numbers: integer fields not found (upstream rename?): {sorted(missing)}")
+    left = []
+    for n, l in enumerate(lines[schemas:end], start=schemas):
+        m = re.match(r"^(\s*)([A-Za-z_][A-Za-z0-9_]*):\s*$", l)
+        if m and m.group(2) in INTEGER_NAMES:
+            b = block_end(lines, n)
+            if any(NUMBER_TYPE.match(x.strip()) for x in lines[n + 1 : b]
+                   if indent_of(x) == indent_of(l) + 2):
+                left.append(n + 1)
+    if left:
+        raise SystemExit(f"exact-numbers: integer fields still typed number at lines {left[:10]}")
+
+
 def main():
     spec = Path(sys.argv[1]) if len(sys.argv) > 1 else DEFAULT_SPEC
     text = spec.read_text()
@@ -638,6 +692,9 @@ def main():
     # 4. Every other deep `$ref` is inlined, and nullable anyOfs become nullable types.
     resolved = resolve_refs(lines)
     check_resolved(lines)
+
+    # 5. Epoch/slot/index numbers become UInt64.
+    integer_fields(lines)
     if resolved:
         print(f"Inlined or made nullable {resolved} schema(s)")
 

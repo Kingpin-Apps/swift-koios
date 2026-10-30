@@ -3419,6 +3419,8 @@ components:
       bearerFormat: JWT
       description: JWT Bearer Auth token generated via https://koios.rest Profile page. Using this token value allows consumers to use higher limits than public unauthenticated requests.
   schemas:
+    LedgerJSON:
+      description: Free-form JSON carrying ledger values (governance action descriptions), with numbers decoded exactly (LedgerJSON via typeOverrides).
     LedgerDecimal:
       description: A ledger rational sent as a JSON number, decoded exactly from its text (Foundation.Decimal via typeOverrides).
       type: number
@@ -3553,17 +3555,17 @@ components:
             example: Conway
             description: Cardano Era
           epoch_no:
-            type: number
             description: Epoch number of the block
             example: 117
+            $ref: "#/components/schemas/LedgerUInt64"
           abs_slot:
-            type: number
             description: Absolute slot number of the block
             example: 49073930
+            $ref: "#/components/schemas/LedgerUInt64"
           epoch_slot:
-            type: number
             description: Slot number of the block in epoch
             example: 171530
+            $ref: "#/components/schemas/LedgerUInt64"
           block_no:
             deprecated: true
             type: number
@@ -3599,9 +3601,9 @@ components:
             example: Plomin HF
             description: Additional information about when this protocol update was pushed (if there is a fork name associated)
           epoch_no:
-            type: number
             description: Epoch number
             example: 294
+            $ref: "#/components/schemas/LedgerUInt64"
           first_block_time:
             type: number
             description: UNIX timestamp of the epoch's first block
@@ -3669,9 +3671,9 @@ components:
       items:
         properties:
           epoch_no:
-            type: number
             description: Epoch number
             example: 294
+            $ref: "#/components/schemas/LedgerUInt64"
           circulation:
             type: string
             description: Circulating UTxOs for given epoch (in numbers)
@@ -3738,9 +3740,9 @@ components:
             description: UNIX timestamp of the block
             example: 1704757130
           epoch_no:
-            type: number
             description: Epoch number
             example: 294
+            $ref: "#/components/schemas/LedgerUInt64"
           data:
             type: string
             description: JSON encoded data with details about the parameter update
@@ -3899,13 +3901,13 @@ components:
       items:
         properties:
           epoch_no:
-            type: number
             description: Epoch number
             example: 294
+            $ref: "#/components/schemas/LedgerUInt64"
           epoch_slot:
-            type: number
             description: Slot number of the block in epoch
             example: 171530
+            $ref: "#/components/schemas/LedgerUInt64"
           tx_hash:
             type: string
             description: Hash identifier of the transaction
@@ -3927,13 +3929,13 @@ components:
             description: Cardano staking address (reward account) in bech32 format
             example: stake1u8yxtugdv63wxafy9d00nuz6hjyyp4qnggvc9a3vxh8yl0ckml2uz
           earned_epoch:
-            type: number
             description: Epoch where amount is earned
             example: 294
+            $ref: "#/components/schemas/LedgerUInt64"
           spendable_epoch:
-            type: number
             description: Epoch where the earned amount can be spent
             example: 294
+            $ref: "#/components/schemas/LedgerUInt64"
 
     pool_list:
       description: Array of pool IDs and tickers
@@ -3949,9 +3951,9 @@ components:
             description: Pool ID (Hex format)
             example: a532904ca60e13e88437b58e7c6ff66b8d5e7ec8d3f4b9e4be7820ec
           active_epoch_no:
-            type: [number, "null"]
             description: Epoch number in which the update becomes active
             example: 324
+            $ref: "#/components/schemas/LedgerUInt64"
           margin:
             $ref: "#/components/schemas/LedgerDecimal"
           fixed_cost:
@@ -4027,9 +4029,9 @@ components:
             description: Amount of delegated stake to this pool at the time of epoch snapshot
             example: "64328627680963"
           retiring_epoch:
-            type: [number, "null"]
             description: Announced retiring epoch (nullable)
             example: null
+            $ref: "#/components/schemas/LedgerUInt64"
     pool_history_info:
       description: Array of pool history information
       type: array
@@ -4037,9 +4039,9 @@ components:
         type: object
         properties:
           epoch_no:
-            type: number
             description: Epoch for which the pool history data is shown
             example: 312
+            $ref: "#/components/schemas/LedgerUInt64"
           active_stake:
             type: [string, "null"]
             description: Amount of delegated stake to this pool at the time of epoch snapshot
@@ -4103,9 +4105,9 @@ components:
             description: Pool pledge in number
             example: "64000000000000"
           epoch:
-            type: number
             description: Epoch for which the pool history data is shown
             example: 312
+            $ref: "#/components/schemas/LedgerUInt64"
           active_stake:
             type: [string, "null"]
             description: Amount of delegated stake to this pool at the time of epoch snapshot
@@ -4125,9 +4127,9 @@ components:
             description: Pool ID (Hex format)
             example: a532904ca60e13e88437b58e7c6ff66b8d5e7ec8d3f4b9e4be7820ec
           active_epoch_no:
-            type: [number, "null"]
             description: Epoch number in which the update becomes active
             example: 324
+            $ref: "#/components/schemas/LedgerUInt64"
           vrf_key_hash:
             type: [string, "null"]
             description: Pool VRF key hash
@@ -4220,17 +4222,17 @@ components:
             enum: ["registered", "retiring", "retired"]
             example: registered
           retiring_epoch:
-            type: [number, "null"]
             description: Announced retiring epoch (nullable)
             example: null
+            $ref: "#/components/schemas/LedgerUInt64"
           op_cert:
             type: [string, "null"]
             description: Pool latest operational certificate hash
             example: 37eb004c0dd8a221ac3598ca1c6d6257fb5207ae9857b7c163ae0f39259d6cc0
           op_cert_counter:
-            type: [number, "null"]
             description: Pool latest operational certificate counter value
             example: 8
+            $ref: "#/components/schemas/LedgerUInt64"
           active_stake:
             type: [string, "null"]
             description: Amount of delegated stake to this pool at the time of epoch snapshot
@@ -4274,9 +4276,9 @@ components:
             description: Type of snapshot ("Mark", "Set" or "Go")
             example: "Mark"
           epoch_no:
-            type: number
             description: Epoch number for the snapshot entry
             example: 324
+            $ref: "#/components/schemas/LedgerUInt64"
           nonce:
             type: [string, "null"]
             description: The nonce value for this epoch
@@ -4304,9 +4306,9 @@ components:
             description: Current delegator live stake (in number)
             example: "64328591517480"
           active_epoch_no:
-            type: number
             description: Epoch number in which the delegation becomes active
             example: 324
+            $ref: "#/components/schemas/LedgerUInt64"
           latest_delegation_tx_hash:
             type: string
             description: Latest transaction hash used for delegation by the account
@@ -4334,17 +4336,17 @@ components:
             description: Block height
             example: 1794506
           epoch_no:
-            type: number
             description: Epoch number
             example: 294
+            $ref: "#/components/schemas/LedgerUInt64"
           epoch_slot:
-            type: number
             description: Slot number of the block in epoch
             example: 171530
+            $ref: "#/components/schemas/LedgerUInt64"
           active_epoch_no:
-            type: [number, "null"]
             description: Epoch number in which the update becomes active
             example: 324
+            $ref: "#/components/schemas/LedgerUInt64"
     pool_delegators_history:
       description: Array of pool delegators (historical)
       type: [array, "null"]
@@ -4360,9 +4362,9 @@ components:
             description: Current delegator live stake (in number)
             example: "64328591517480"
           epoch_no:
-            type: number
             description: Epoch number for the delegation history
             example: 324
+            $ref: "#/components/schemas/LedgerUInt64"
     pool_invalid_delegators:
       description: Array of pool delegators that are invalid for the specified epoch
       type: array
@@ -4374,9 +4376,9 @@ components:
             description: Cardano staking address (reward account) in bech32 format
             example: stake1u8yxtugdv63wxafy9d00nuz6hjyyp4qnggvc9a3vxh8yl0ckml2uz
           epoch_no:
-            type: number
             description: Epoch number
             example: 294
+            $ref: "#/components/schemas/LedgerUInt64"
     pool_blocks:
       description: Array of blocks created by pool
       type: array
@@ -4384,17 +4386,17 @@ components:
         type: object
         properties:
           epoch_no:
-            type: number
             description: Epoch number
             example: 294
+            $ref: "#/components/schemas/LedgerUInt64"
           epoch_slot:
-            type: number
             description: Slot number of the block in epoch
             example: 171530
+            $ref: "#/components/schemas/LedgerUInt64"
           abs_slot:
-            type: number
             description: Absolute slot number of the block
             example: 49073930
+            $ref: "#/components/schemas/LedgerUInt64"
           block_height:
             type: number
             description: Block height
@@ -4430,9 +4432,9 @@ components:
             description: Pool ID (Hex format)
             example: a532904ca60e13e88437b58e7c6ff66b8d5e7ec8d3f4b9e4be7820ec
           active_epoch_no:
-            type: [number, "null"]
             description: Epoch number in which the update becomes active
             example: 324
+            $ref: "#/components/schemas/LedgerUInt64"
           vrf_key_hash:
             type: [string, "null"]
             description: Pool VRF key hash
@@ -4515,9 +4517,9 @@ components:
             enum: ["registration", "deregistration"]
             example: registration
           retiring_epoch:
-            type: [number, "null"]
             description: Announced retiring epoch (nullable)
             example: null
+            $ref: "#/components/schemas/LedgerUInt64"
     pool_relays:
       description: Array of pool relay information
       type: array
@@ -4621,9 +4623,9 @@ components:
             description: Hash identifier of the transaction
             example: f144a8264acf4bdfe2e1241170969c930d64ab6b0996a4a45237b623f1dd670e
           epoch_no:
-            type: number
             description: Epoch number
             example: 294
+            $ref: "#/components/schemas/LedgerUInt64"
           block_height:
             type: number
             description: Block height
@@ -4673,9 +4675,9 @@ components:
         type: object
         properties:
           epoch_no:
-            type: number
             description: Epoch number
             example: 294
+            $ref: "#/components/schemas/LedgerUInt64"
           era:
             type: string
             example: Conway
@@ -4730,9 +4732,9 @@ components:
       items:
         properties:
           epoch_no:
-            type: number
             description: Epoch number
             example: 294
+            $ref: "#/components/schemas/LedgerUInt64"
           era:
             type: string
             example: Conway
@@ -4982,17 +4984,17 @@ components:
             description: Hash of the block
             example: 2fa5178c5be950c7f40d6c74efe9b3dd12c4836dc3f3dd052cd1c2a12edd477f
           epoch_no:
-            type: number
             description: Epoch number of the block
             example: 117
+            $ref: "#/components/schemas/LedgerUInt64"
           abs_slot:
-            type: number
             description: Absolute slot number of the block
             example: 49073930
+            $ref: "#/components/schemas/LedgerUInt64"
           epoch_slot:
-            type: number
             description: Slot number of the block in epoch
             example: 171530
+            $ref: "#/components/schemas/LedgerUInt64"
           block_height:
             type: number
             description: Block height
@@ -5018,9 +5020,9 @@ components:
             description: Pool ID in bech32 format (null for pre-Shelley blocks)
             example: pool13m26ky08vz205232k20u8ft5nrg8u68klhn0xfsk9m4gsqsc44v
           op_cert_counter:
-            type: number
             description: Counter value of the operational certificate used to create this block
             example: 5
+            $ref: "#/components/schemas/LedgerUInt64"
           proto_major:
             $ref: "#/components/schemas/LedgerUInt64"
           proto_minor:
@@ -5040,21 +5042,21 @@ components:
             description: Hash of the block
             example: 2fa5178c5be950c7f40d6c74efe9b3dd12c4836dc3f3dd052cd1c2a12edd477f
           epoch_no:
-            type: number
             description: Epoch number of the block
             example: 117
+            $ref: "#/components/schemas/LedgerUInt64"
           era:
             type: string
             example: Conway
             description: Cardano Era
           abs_slot:
-            type: number
             description: Absolute slot number of the block
             example: 49073930
+            $ref: "#/components/schemas/LedgerUInt64"
           epoch_slot:
-            type: number
             description: Slot number of the block in epoch
             example: 171530
+            $ref: "#/components/schemas/LedgerUInt64"
           block_height:
             type: number
             description: Block height
@@ -5080,9 +5082,9 @@ components:
             description: Hash of the block producers' operational certificate
             example: "16bfc28a7127d11805fe02df67f8c3909ab7e2e2cd81b6954d90eeff1938614c"
           op_cert_counter:
-            type: number
             description: Counter value of the operational certificate used to create this block
             example: 5
+            $ref: "#/components/schemas/LedgerUInt64"
           pool:
             type: [string, "null"]
             description: Pool ID in bech32 format (null for pre-Shelley blocks)
@@ -5126,9 +5128,9 @@ components:
             description: Hash identifier of the transaction
             example: f144a8264acf4bdfe2e1241170969c930d64ab6b0996a4a45237b623f1dd670e
           epoch_no:
-            type: number
             description: Epoch number of the block
             example: 117
+            $ref: "#/components/schemas/LedgerUInt64"
           block_height:
             type: number
             description: Block height
@@ -5156,13 +5158,13 @@ components:
             description: Block height
             example: 1794506
           epoch_no:
-            type: number
             description: Epoch number of the block
             example: 117
+            $ref: "#/components/schemas/LedgerUInt64"
           absolute_slot:
-            type: number
             description: Absolute slot number of the block
             example: 49073930
+            $ref: "#/components/schemas/LedgerUInt64"
           tx_timestamp:
             type: number
             description: UNIX timestamp of the transaction
@@ -5189,25 +5191,25 @@ components:
             description: Block height
             example: 1794506
           epoch_no:
-            type: number
             description: Epoch number of the block
             example: 117
+            $ref: "#/components/schemas/LedgerUInt64"
           epoch_slot:
-            type: number
             description: Slot number of the block in epoch
             example: 171530
+            $ref: "#/components/schemas/LedgerUInt64"
           absolute_slot:
-            type: number
             description: Absolute slot number of the block
             example: 49073930
+            $ref: "#/components/schemas/LedgerUInt64"
           tx_timestamp:
             type: number
             description: UNIX timestamp of the transaction
             example: 1506635091
           tx_block_index:
-            type: number
             description: Index of transaction within block
             example: 6
+            $ref: "#/components/schemas/LedgerUInt64"
           tx_size:
             type: number
             description: Size in bytes of transaction
@@ -5262,9 +5264,9 @@ components:
                   description: Hash identifier of the transaction
                   example: f144a8264acf4bdfe2e1241170969c930d64ab6b0996a4a45237b623f1dd670e
                 tx_index:
-                  type: number
                   description: Index of UTxO in the transaction
                   example: 0
+                  $ref: "#/components/schemas/LedgerUInt64"
                 value:
                   type: string
                   description: Total sum of ADA on the UTxO
@@ -5358,9 +5360,9 @@ components:
                   description: Hash identifier of the transaction
                   example: f144a8264acf4bdfe2e1241170969c930d64ab6b0996a4a45237b623f1dd670e
                 tx_index:
-                  type: number
                   description: Index of UTxO in the transaction
                   example: 0
+                  $ref: "#/components/schemas/LedgerUInt64"
                 value:
                   type: string
                   description: Total sum of ADA on the UTxO
@@ -5434,9 +5436,9 @@ components:
                   description: Hash identifier of the transaction
                   example: f144a8264acf4bdfe2e1241170969c930d64ab6b0996a4a45237b623f1dd670e
                 tx_index:
-                  type: number
                   description: Index of UTxO in the transaction
                   example: 0
+                  $ref: "#/components/schemas/LedgerUInt64"
                 value:
                   type: string
                   description: Total sum of ADA on the UTxO
@@ -5531,9 +5533,9 @@ components:
                   description: Hash identifier of the transaction
                   example: f144a8264acf4bdfe2e1241170969c930d64ab6b0996a4a45237b623f1dd670e
                 tx_index:
-                  type: number
                   description: Index of UTxO in the transaction
                   example: 0
+                  $ref: "#/components/schemas/LedgerUInt64"
                 value:
                   type: string
                   description: Total sum of ADA on the UTxO
@@ -5628,9 +5630,9 @@ components:
                   description: Hash identifier of the transaction
                   example: f144a8264acf4bdfe2e1241170969c930d64ab6b0996a4a45237b623f1dd670e
                 tx_index:
-                  type: number
                   description: Index of UTxO in the transaction
                   example: 0
+                  $ref: "#/components/schemas/LedgerUInt64"
                 value:
                   type: string
                   description: Total sum of ADA on the UTxO
@@ -5757,9 +5759,9 @@ components:
             items:
               properties:
                 index:
-                  type: [number, "null"]
                   description: Certificate index
                   example: 0
+                  $ref: "#/components/schemas/LedgerUInt64"
                 type:
                   type: string
                   description: Type of certificate (could be delegation, stake_registration, stake_deregistraion, pool_update, pool_retire, param_proposal, reserve_MIR, treasury_MIR)
@@ -5820,9 +5822,9 @@ components:
                       description: Hash identifier of the transaction
                       example: f144a8264acf4bdfe2e1241170969c930d64ab6b0996a4a45237b623f1dd670e
                     tx_index:
-                      type: number
                       description: Index of UTxO in the transaction
                       example: 0
+                      $ref: "#/components/schemas/LedgerUInt64"
                   description: Input utxo this contract spends
                 script_hash:
                   type: [string, "null"]
@@ -5955,9 +5957,9 @@ components:
                   description: Hash identifier of the transaction
                   example: f144a8264acf4bdfe2e1241170969c930d64ab6b0996a4a45237b623f1dd670e
                 tx_index:
-                  type: number
                   description: Index of UTxO in the transaction
                   example: 0
+                  $ref: "#/components/schemas/LedgerUInt64"
                 block_height:
                   type: number
                   description: Block height
@@ -6045,9 +6047,9 @@ components:
             description: Hash identifier of the transaction
             example: f144a8264acf4bdfe2e1241170969c930d64ab6b0996a4a45237b623f1dd670e
           epoch_no:
-            type: number
             description: Epoch number of the block
             example: 117
+            $ref: "#/components/schemas/LedgerUInt64"
           block_height:
             type: number
             description: Block height
@@ -6071,9 +6073,9 @@ components:
             description: Hash identifier of the transaction
             example: f144a8264acf4bdfe2e1241170969c930d64ab6b0996a4a45237b623f1dd670e
           tx_index:
-            type: number
             description: Index of UTxO in the transaction
             example: 0
+            $ref: "#/components/schemas/LedgerUInt64"
           value:
             type: string
             description: Total sum of ADA on the UTxO
@@ -6087,9 +6089,9 @@ components:
             description: Payment credential
             example: de3c1c527e8826b9cd2030f88f75fc44cd4ce519b9ded9eb794b3794
           epoch_no:
-            type: number
             description: Epoch number of the block
             example: 117
+            $ref: "#/components/schemas/LedgerUInt64"
           block_height:
             type: number
             description: Block height
@@ -6225,13 +6227,13 @@ components:
               type: object
               properties:
                 earned_epoch:
-                  type: number
                   description: Epoch where amount is earned
                   example: 294
+                  $ref: "#/components/schemas/LedgerUInt64"
                 spendable_epoch:
-                  type: number
                   description: Epoch where the earned amount can be spent
                   example: 294
+                  $ref: "#/components/schemas/LedgerUInt64"
                 amount:
                   type: string
                   description: Amount of rewards earned (in number)
@@ -6255,13 +6257,13 @@ components:
             description: Cardano staking address (reward account) in bech32 format
             example: stake1u8yxtugdv63wxafy9d00nuz6hjyyp4qnggvc9a3vxh8yl0ckml2uz
           earned_epoch:
-            type: number
             description: Epoch where amount is earned
             example: 294
+            $ref: "#/components/schemas/LedgerUInt64"
           spendable_epoch:
-            type: number
             description: Epoch where the earned amount can be spent
             example: 294
+            $ref: "#/components/schemas/LedgerUInt64"
           amount:
             type: string
             description: Amount of rewards earned (in number)
@@ -6306,17 +6308,17 @@ components:
                   description: Hash identifier of the transaction
                   example: f144a8264acf4bdfe2e1241170969c930d64ab6b0996a4a45237b623f1dd670e
                 epoch_no:
-                  type: number
                   description: Epoch number of the block
                   example: 117
+                  $ref: "#/components/schemas/LedgerUInt64"
                 epoch_slot:
-                  type: number
                   description: Slot number of the block in epoch
                   example: 171530
+                  $ref: "#/components/schemas/LedgerUInt64"
                 absolute_slot:
-                  type: number
                   description: Absolute slot number of the block
                   example: 49073930
+                  $ref: "#/components/schemas/LedgerUInt64"
                 block_time:
                   type: number
                   description: UNIX timestamp of the block
@@ -6348,17 +6350,17 @@ components:
             description: Hash identifier of the transaction
             example: f144a8264acf4bdfe2e1241170969c930d64ab6b0996a4a45237b623f1dd670e
           epoch_no:
-            type: number
             description: Epoch number of the block
             example: 117
+            $ref: "#/components/schemas/LedgerUInt64"
           epoch_slot:
-            type: number
             description: Slot number of the block in epoch
             example: 171530
+            $ref: "#/components/schemas/LedgerUInt64"
           absolute_slot:
-            type: number
             description: Absolute slot number of the block
             example: 49073930
+            $ref: "#/components/schemas/LedgerUInt64"
           block_time:
             type: number
             description: UNIX timestamp of the block
@@ -6427,9 +6429,9 @@ components:
                   description: Bech32 representation of pool ID
                   example: pool1z5uqdk7dzdxaae5633fqfcu2eqzy3a3rgtuvy087fdld7yws0xt
                 epoch_no:
-                  type: number
                   description: Epoch number
                   example: 301
+                  $ref: "#/components/schemas/LedgerUInt64"
                 active_stake:
                   type: string
                   description: Active stake amount (in numbers)
@@ -6448,9 +6450,9 @@ components:
             description: Bech32 representation of pool ID
             example: pool1z5uqdk7dzdxaae5633fqfcu2eqzy3a3rgtuvy087fdld7yws0xt
           epoch_no:
-            type: number
             description: Epoch number
             example: 301
+            $ref: "#/components/schemas/LedgerUInt64"
           active_stake:
             type: string
             description: Active stake amount (in numbers)
@@ -6475,25 +6477,25 @@ components:
             description: Block height
             example: 1794506
           epoch_no:
-            type: number
             description: Epoch number of the block
             example: 117
+            $ref: "#/components/schemas/LedgerUInt64"
           epoch_slot:
-            type: number
             description: Slot number of the block in epoch
             example: 171530
+            $ref: "#/components/schemas/LedgerUInt64"
           absolute_slot:
-            type: number
             description: Absolute slot number of the block
             example: 49073930
+            $ref: "#/components/schemas/LedgerUInt64"
           tx_timestamp:
             type: number
             description: UNIX timestamp of the transaction
             example: 1506635091
           tx_block_index:
-            type: number
             description: Index of transaction within block
             example: 6
+            $ref: "#/components/schemas/LedgerUInt64"
           tx_size:
             type: number
             description: Size in bytes of transaction
@@ -6548,9 +6550,9 @@ components:
                   description: Hash identifier of the transaction
                   example: f144a8264acf4bdfe2e1241170969c930d64ab6b0996a4a45237b623f1dd670e
                 tx_index:
-                  type: number
                   description: Index of UTxO in the transaction
                   example: 0
+                  $ref: "#/components/schemas/LedgerUInt64"
                 value:
                   type: string
                   description: Total sum of ADA on the UTxO
@@ -6644,9 +6646,9 @@ components:
                   description: Hash identifier of the transaction
                   example: f144a8264acf4bdfe2e1241170969c930d64ab6b0996a4a45237b623f1dd670e
                 tx_index:
-                  type: number
                   description: Index of UTxO in the transaction
                   example: 0
+                  $ref: "#/components/schemas/LedgerUInt64"
                 value:
                   type: string
                   description: Total sum of ADA on the UTxO
@@ -6720,9 +6722,9 @@ components:
                   description: Hash identifier of the transaction
                   example: f144a8264acf4bdfe2e1241170969c930d64ab6b0996a4a45237b623f1dd670e
                 tx_index:
-                  type: number
                   description: Index of UTxO in the transaction
                   example: 0
+                  $ref: "#/components/schemas/LedgerUInt64"
                 value:
                   type: string
                   description: Total sum of ADA on the UTxO
@@ -6817,9 +6819,9 @@ components:
                   description: Hash identifier of the transaction
                   example: f144a8264acf4bdfe2e1241170969c930d64ab6b0996a4a45237b623f1dd670e
                 tx_index:
-                  type: number
                   description: Index of UTxO in the transaction
                   example: 0
+                  $ref: "#/components/schemas/LedgerUInt64"
                 value:
                   type: string
                   description: Total sum of ADA on the UTxO
@@ -6914,9 +6916,9 @@ components:
                   description: Hash identifier of the transaction
                   example: f144a8264acf4bdfe2e1241170969c930d64ab6b0996a4a45237b623f1dd670e
                 tx_index:
-                  type: number
                   description: Index of UTxO in the transaction
                   example: 0
+                  $ref: "#/components/schemas/LedgerUInt64"
                 value:
                   type: string
                   description: Total sum of ADA on the UTxO
@@ -7043,9 +7045,9 @@ components:
             items:
               properties:
                 index:
-                  type: [number, "null"]
                   description: Certificate index
                   example: 0
+                  $ref: "#/components/schemas/LedgerUInt64"
                 type:
                   type: string
                   description: Type of certificate (could be delegation, stake_registration, stake_deregistraion, pool_update, pool_retire, param_proposal, reserve_MIR, treasury_MIR)
@@ -7106,9 +7108,9 @@ components:
                       description: Hash identifier of the transaction
                       example: f144a8264acf4bdfe2e1241170969c930d64ab6b0996a4a45237b623f1dd670e
                     tx_index:
-                      type: number
                       description: Index of UTxO in the transaction
                       example: 0
+                      $ref: "#/components/schemas/LedgerUInt64"
                   description: Input utxo this contract spends
                 script_hash:
                   type: [string, "null"]
@@ -7188,9 +7190,9 @@ components:
                   description: Hash identifier of the transaction
                   example: f144a8264acf4bdfe2e1241170969c930d64ab6b0996a4a45237b623f1dd670e
                 proposal_index:
-                  type: number
                   description: Index of governance proposal in transaction
                   example: 0
+                  $ref: "#/components/schemas/LedgerUInt64"
                 voter_role:
                   type: string
                   description: The role of the voter
@@ -7215,9 +7217,9 @@ components:
             items:
               properties:
                 index:
-                  type: number
                   description: Index of governance proposal in transaction
                   example: 0
+                  $ref: "#/components/schemas/LedgerUInt64"
                 type:
                   type: string
                   enum:
@@ -7233,9 +7235,9 @@ components:
                   description: Proposal Action Type
                   example: ParameterChange
                 description:
-                  type: object
                   description: Description for Proposal Action
                   example: '{"tag": "InfoAction"}'
+                  $ref: "#/components/schemas/LedgerJSON"
                 deposit:
                   type: [string, "null"]
                   description: DRep's registration deposit  in number
@@ -7245,8 +7247,8 @@ components:
                   description: The StakeAddress index of the reward address to receive the deposit when it is repaid.
                   example: stake1uy6yzwsxxc28lfms0qmpxvyz9a7y770rtcqx9y96m42cttqwvp4m5
                 expiration:
-                  type: [number, "null"]
                   description: Shows the epoch at which this governance action is expected to expire.
+                  $ref: "#/components/schemas/LedgerUInt64"
                 meta_url:
                   type: [string, "null"]
                   description: A URL to a JSON payload of metadata
@@ -7286,13 +7288,13 @@ components:
             description: Block height
             example: 1794506
           epoch_no:
-            type: number
             description: Epoch number of the block
             example: 117
+            $ref: "#/components/schemas/LedgerUInt64"
           absolute_slot:
-            type: number
             description: Absolute slot number of the block
             example: 49073930
+            $ref: "#/components/schemas/LedgerUInt64"
           tx_timestamp:
             type: number
             description: UNIX timestamp of the transaction
@@ -7335,9 +7337,9 @@ components:
                   description: Hash identifier of the transaction
                   example: f144a8264acf4bdfe2e1241170969c930d64ab6b0996a4a45237b623f1dd670e
                 tx_index:
-                  type: number
                   description: Index of UTxO in the transaction
                   example: 0
+                  $ref: "#/components/schemas/LedgerUInt64"
                 value:
                   type: string
                   description: Total sum of ADA on the UTxO
@@ -7368,9 +7370,9 @@ components:
                   description: Hash identifier of the transaction
                   example: f144a8264acf4bdfe2e1241170969c930d64ab6b0996a4a45237b623f1dd670e
                 tx_index:
-                  type: number
                   description: Index of UTxO in the transaction
                   example: 0
+                  $ref: "#/components/schemas/LedgerUInt64"
                 value:
                   type: string
                   description: Total sum of ADA on the UTxO
@@ -7439,13 +7441,13 @@ components:
             description: Block height
             example: 1794506
           epoch_no:
-            type: number
             description: Epoch number of the block
             example: 117
+            $ref: "#/components/schemas/LedgerUInt64"
           absolute_slot:
-            type: number
             description: Absolute slot number of the block
             example: 49073930
+            $ref: "#/components/schemas/LedgerUInt64"
           tx_timestamp:
             type: number
             description: UNIX timestamp of the block
@@ -7461,9 +7463,9 @@ components:
             description: Hash identifier of the transaction
             example: f144a8264acf4bdfe2e1241170969c930d64ab6b0996a4a45237b623f1dd670e
           tx_index:
-            type: number
             description: Index of UTxO in the transaction
             example: 0
+            $ref: "#/components/schemas/LedgerUInt64"
           address:
             type: string
             description: A Cardano payment/base address (bech32 encoded)
@@ -7488,9 +7490,9 @@ components:
             description: Payment credential
             example: de3c1c527e8826b9cd2030f88f75fc44cd4ce519b9ded9eb794b3794
           epoch_no:
-            type: number
             description: Epoch number of the block
             example: 117
+            $ref: "#/components/schemas/LedgerUInt64"
           block_height:
             type: number
             description: Block height
@@ -7578,9 +7580,9 @@ components:
             description: Hash identifier of the transaction
             example: f144a8264acf4bdfe2e1241170969c930d64ab6b0996a4a45237b623f1dd670e
           tx_index:
-            type: number
             description: Index of UTxO in the transaction
             example: 0
+            $ref: "#/components/schemas/LedgerUInt64"
           address:
             type: string
             description: A Cardano payment/base address (bech32 encoded)
@@ -7594,9 +7596,9 @@ components:
             description: Payment credential
             example: de3c1c527e8826b9cd2030f88f75fc44cd4ce519b9ded9eb794b3794
           epoch_no:
-            type: number
             description: Epoch number of the block
             example: 117
+            $ref: "#/components/schemas/LedgerUInt64"
           block_height:
             type: number
             description: Block height
@@ -7624,9 +7626,9 @@ components:
         type: object
         properties:
           epoch_no:
-            type: number
             description: Epoch number of the block
             example: 117
+            $ref: "#/components/schemas/LedgerUInt64"
           tx_hash:
             type: string
             description: Hash identifier of the transaction
@@ -7636,9 +7638,9 @@ components:
             description: Hash of the block
             example: 2fa5178c5be950c7f40d6c74efe9b3dd12c4836dc3f3dd052cd1c2a12edd477f
           tx_block_index:
-            type: number
             description: Index of transaction within block
             example: 6
+            $ref: "#/components/schemas/LedgerUInt64"
           block_height:
             type: number
             description: Block height
@@ -8128,9 +8130,9 @@ components:
             description: Flag to show if the DRep is  (i.e. not expired)
             example: true
           expires_epoch_no:
-            type: [number, "null"]
             description: After which epoch DRep is considered inactive.
             example: 410
+            $ref: "#/components/schemas/LedgerUInt64"
           amount:
             type: string
             description: The total amount of voting power this DRep is delegated.
@@ -8149,9 +8151,9 @@ components:
       items:
         properties:
           epoch_no:
-            type: number
             description: Epoch number of the block
             example: 117
+            $ref: "#/components/schemas/LedgerUInt64"
           amount:
             type: string
             description: The total amount of voting power between all DReps including pre-defined roles for the epoch.
@@ -8203,9 +8205,9 @@ components:
             description: Script hash in case the stake address is locked by a script
             example: bf357f5de69e4aad71954bebd64357a4813ea5233df12fce4a9de582
           epoch_no:
-            type: number
             description: Epoch when vote delegation was made
             example: 294
+            $ref: "#/components/schemas/LedgerUInt64"
           amount:
             type: string
             description: Total balance of the account including UTxO, rewards and MIRs (in number)
@@ -8365,9 +8367,9 @@ components:
             description: Hash identifier of the transaction
             example: f144a8264acf4bdfe2e1241170969c930d64ab6b0996a4a45237b623f1dd670e
           cert_index:
-            type: number
             description: The index of this certificate within the the transaction.
             example: 1
+            $ref: "#/components/schemas/LedgerUInt64"
           block_time:
             type: number
             description: UNIX timestamp of the block
@@ -8489,9 +8491,9 @@ components:
             description: DRep ID in CIP-129 bech32 format
             example: drep1yfhyq6tztjksqqpd5lglc3zr2tn8vylgjh9xzz7n2p4l4lgk3qam3
           epoch_no:
-            type: number
             description: Epoch number of the block
             example: 117
+            $ref: "#/components/schemas/LedgerUInt64"
           amount:
             type: [string, "null"]
             description: The voting power for the DRep
@@ -8510,9 +8512,9 @@ components:
             description: Hash identifier of the transaction
             example: f144a8264acf4bdfe2e1241170969c930d64ab6b0996a4a45237b623f1dd670e
           proposal_index:
-            type: number
             description: Index of governance proposal in transaction
             example: 0
+            $ref: "#/components/schemas/LedgerUInt64"
           vote_tx_hash:
             type: string
             description: Hash identifier of the transaction
@@ -8544,9 +8546,9 @@ components:
             description: Pool ID (bech32 format)
             example: pool155efqn9xpcf73pphkk88cmlkdwx4ulkg606tne970qswczg3asc
           epoch_no:
-            type: number
             description: Epoch number of the block
             example: 117
+            $ref: "#/components/schemas/LedgerUInt64"
           amount:
             type: [string, "null"]
             description: The voting power for the pool for the epoch
@@ -8565,9 +8567,9 @@ components:
             description: Hash identifier of the transaction
             example: f144a8264acf4bdfe2e1241170969c930d64ab6b0996a4a45237b623f1dd670e
           proposal_index:
-            type: number
             description: Index of governance proposal in transaction
             example: 0
+            $ref: "#/components/schemas/LedgerUInt64"
           vote_tx_hash:
             type: string
             description: Hash identifier of the transaction
@@ -8603,9 +8605,9 @@ components:
             description: Hash identifier of the transaction
             example: f144a8264acf4bdfe2e1241170969c930d64ab6b0996a4a45237b623f1dd670e
           proposal_index:
-            type: number
             description: Index of governance proposal in transaction
             example: 0
+            $ref: "#/components/schemas/LedgerUInt64"
           vote_tx_hash:
             type: string
             description: Hash identifier of the transaction
@@ -8645,9 +8647,9 @@ components:
             description: Hash identifier of the transaction
             example: f144a8264acf4bdfe2e1241170969c930d64ab6b0996a4a45237b623f1dd670e
           proposal_index:
-            type: number
             description: Index of governance proposal in transaction
             example: 0
+            $ref: "#/components/schemas/LedgerUInt64"
           proposal_type:
             type: string
             enum:
@@ -8663,9 +8665,9 @@ components:
             description: Proposal Action Type
             example: ParameterChange
           proposal_description:
-            type: object
             description: Description for Proposal Action
             example: '{"tag": "InfoAction"}'
+            $ref: "#/components/schemas/LedgerJSON"
           deposit:
             type: [string, "null"]
             description: DRep's registration deposit  in number
@@ -8675,28 +8677,28 @@ components:
             description: The StakeAddress index of the reward address to receive the deposit when it is repaid.
             example: stake1uy6yzwsxxc28lfms0qmpxvyz9a7y770rtcqx9y96m42cttqwvp4m5
           proposed_epoch:
-            type: number
             description: Shows the epoch at which this governance action was proposed.
             example: 660
+            $ref: "#/components/schemas/LedgerUInt64"
           ratified_epoch:
-            type: [number, "null"]
             description: If not null, then this proposal has been ratified at the specified epoch.
             example: 670
+            $ref: "#/components/schemas/LedgerUInt64"
           enacted_epoch:
-            type: [number, "null"]
             description: If not null, then this proposal has been enacted at the specified epoch.
             example: 675
+            $ref: "#/components/schemas/LedgerUInt64"
           dropped_epoch:
-            type: [number, "null"]
             description: If not null, then this proposal has been dropped (expired/enacted) at the specified epoch.
             example: 680
+            $ref: "#/components/schemas/LedgerUInt64"
           expired_epoch:
-            type: [number, "null"]
             description: If not null, then this proposal has been expired at the specified epoch.
             example: 680
+            $ref: "#/components/schemas/LedgerUInt64"
           expiration:
-            type: [number, "null"]
             description: Shows the epoch at which this governance action is expected to expire.
+            $ref: "#/components/schemas/LedgerUInt64"
           meta_url:
             type: [string, "null"]
             description: A URL to a JSON payload of metadata
@@ -8840,9 +8842,9 @@ components:
             description: Hash identifier of the transaction
             example: f144a8264acf4bdfe2e1241170969c930d64ab6b0996a4a45237b623f1dd670e
           proposal_index:
-            type: number
             description: Index of governance proposal in transaction
             example: 0
+            $ref: "#/components/schemas/LedgerUInt64"
           proposal_type:
             type: string
             enum:
@@ -8858,9 +8860,9 @@ components:
             description: Proposal Action Type
             example: ParameterChange
           proposal_description:
-            type: object
             description: Description for Proposal Action
             example: '{"tag": "InfoAction"}'
+            $ref: "#/components/schemas/LedgerJSON"
           deposit:
             type: [string, "null"]
             description: DRep's registration deposit  in number
@@ -8870,28 +8872,28 @@ components:
             description: The StakeAddress index of the reward address to receive the deposit when it is repaid.
             example: stake1uy6yzwsxxc28lfms0qmpxvyz9a7y770rtcqx9y96m42cttqwvp4m5
           proposed_epoch:
-            type: number
             description: Shows the epoch at which this governance action was proposed.
             example: 660
+            $ref: "#/components/schemas/LedgerUInt64"
           ratified_epoch:
-            type: [number, "null"]
             description: If not null, then this proposal has been ratified at the specified epoch.
             example: 670
+            $ref: "#/components/schemas/LedgerUInt64"
           enacted_epoch:
-            type: [number, "null"]
             description: If not null, then this proposal has been enacted at the specified epoch.
             example: 675
+            $ref: "#/components/schemas/LedgerUInt64"
           dropped_epoch:
-            type: [number, "null"]
             description: If not null, then this proposal has been dropped (expired/enacted) at the specified epoch.
             example: 680
+            $ref: "#/components/schemas/LedgerUInt64"
           expired_epoch:
-            type: [number, "null"]
             description: If not null, then this proposal has been expired at the specified epoch.
             example: 680
+            $ref: "#/components/schemas/LedgerUInt64"
           expiration:
-            type: [number, "null"]
             description: Shows the epoch at which this governance action is expected to expire.
+            $ref: "#/components/schemas/LedgerUInt64"
           meta_url:
             type: [string, "null"]
             description: A URL to a JSON payload of metadata
@@ -9037,9 +9039,9 @@ components:
             description: Proposal Action Type
             example: ParameterChange
           epoch_no:
-            type: number
             description: Epoch for which data was collated
             example: 441
+            $ref: "#/components/schemas/LedgerUInt64"
           drep_yes_votes_cast:
             type: number
             description: Number of 'yes' votes casted by dreps
@@ -9229,9 +9231,9 @@ components:
             description: Hash identifier of the transaction
             example: f144a8264acf4bdfe2e1241170969c930d64ab6b0996a4a45237b623f1dd670e
           proposal_index:
-            type: number
             description: Index of governance proposal in transaction
             example: 0
+            $ref: "#/components/schemas/LedgerUInt64"
           proposal_type:
             type: string
             enum:
@@ -9247,9 +9249,9 @@ components:
             description: Proposal Action Type
             example: ParameterChange
           epoch_no:
-            type: number
             description: Epoch number of the block
             example: 117
+            $ref: "#/components/schemas/LedgerUInt64"
           block_height:
             type: number
             description: Block height
@@ -9374,9 +9376,9 @@ components:
           description: Hash identifier of the transaction
           example: f144a8264acf4bdfe2e1241170969c930d64ab6b0996a4a45237b623f1dd670e
         proposal_index:
-          type: number
           description: Index of governance proposal in transaction
           example: 0
+          $ref: "#/components/schemas/LedgerUInt64"
         quorum_numerator:
           example: 67
           $ref: "#/components/schemas/LedgerUInt64"
@@ -9411,9 +9413,9 @@ components:
                 description: Flag which shows if this credential is a script hash
                 example: false
               expiration_epoch:
-                type: number
                 description: Epoch number in which the committee member vote rights expire
                 example: 324
+                $ref: "#/components/schemas/LedgerUInt64"
 
     script_info:
       type: array
@@ -9487,9 +9489,9 @@ components:
                   description: Hash identifier of the transaction
                   example: f144a8264acf4bdfe2e1241170969c930d64ab6b0996a4a45237b623f1dd670e
                 tx_index:
-                  type: number
                   description: Index of UTxO in the transaction
                   example: 0
+                  $ref: "#/components/schemas/LedgerUInt64"
                 unit_mem:
                   description: The budget in Memory to run a script
                   example: 520448
@@ -9533,9 +9535,9 @@ components:
             description: Hash identifier of the transaction
             example: f144a8264acf4bdfe2e1241170969c930d64ab6b0996a4a45237b623f1dd670e
           tx_index:
-            type: number
             description: Index of UTxO in the transaction
             example: 0
+            $ref: "#/components/schemas/LedgerUInt64"
     datum_info:
       description: Array of datum information for given datum hashes
       type: array
