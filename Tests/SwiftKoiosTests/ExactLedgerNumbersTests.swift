@@ -351,6 +351,25 @@ struct ExactLedgerNumbersTests {
         let quantity = try #require(utxos[0].assetList?.first?.quantity)
         #expect(UInt64(quantity) == UInt64.max)
     }
+
+    // MARK: - Datums, metadata and scripts
+
+    @Test("Datums and metadata keep integers outside Int64", arguments: ["18446744073709551615", "-9223372036854775809"])
+    func ledgerObjects(number: String) async throws {
+        let expected = LedgerJSON.number(decimal(number))
+        let infos = try await client(answering: #"[{"value": {"int": \#(number)}}]"#)
+            .datumInfo(body: .json(.init(_datumHashes: ["00"]))).ok.body.json
+        #expect(infos.first?.value?["int"] == expected)
+
+        let row = #"[{"metadata": {"674": {"n": \#(number)}}, "outputs": [{"inline_datum": {"value": {"int": \#(number)}}}]}]"#
+        let transactions = try decode(Components.Schemas.TxInfo.self, row)
+        #expect(transactions.first?.metadata?["674"]?["n"] == expected)
+        #expect(transactions.first?.outputs?.first?.inlineDatum?.value?["int"] == expected)
+
+        let metadata = try decode(Components.Schemas.TxMetadata.self, #"[{"metadata": {"674": \#(number)}}, {"metadata": null}]"#)
+        #expect(metadata.first?.metadata?["674"] == expected)
+        #expect(metadata.last?.metadata == nil)
+    }
 }
 
 /// Answers every request with the same raw JSON body.

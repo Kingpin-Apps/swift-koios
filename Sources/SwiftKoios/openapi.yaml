@@ -3420,7 +3420,7 @@ components:
       description: JWT Bearer Auth token generated via https://koios.rest Profile page. Using this token value allows consumers to use higher limits than public unauthenticated requests.
   schemas:
     LedgerJSON:
-      description: Free-form JSON carrying ledger values (governance action descriptions), with numbers decoded exactly (LedgerJSON via typeOverrides).
+      description: Free-form JSON carrying ledger values (datums, redeemers, transaction metadata, native scripts, certificates, governance action descriptions), with numbers decoded exactly (LedgerJSON via typeOverrides).
     LedgerDecimal:
       description: A ledger rational sent as a JSON number, decoded exactly from its text (Foundation.Decimal via typeOverrides).
       type: number
@@ -5284,7 +5284,7 @@ components:
                       description: Datum bytes (hex)
                       example: 19029a
                     value:
-                      type: object
+                      $ref: "#/components/schemas/LedgerJSON"
                       description: Value (json)
                       example: { "int": 666 }
                 reference_script:
@@ -5308,7 +5308,7 @@ components:
                       description: Script bytes (hex)
                       example: 4e4d01000033222220051200120011
                     value:
-                      type: [object, "null"]
+                      $ref: "#/components/schemas/LedgerJSON"
                       description: Value (json)
                       example: null
                 asset_list:
@@ -5380,7 +5380,7 @@ components:
                       description: Datum bytes (hex)
                       example: 19029a
                     value:
-                      type: object
+                      $ref: "#/components/schemas/LedgerJSON"
                       description: Value (json)
                       example: { "int": 666 }
                 reference_script:
@@ -5404,7 +5404,7 @@ components:
                       description: Script bytes (hex)
                       example: 4e4d01000033222220051200120011
                     value:
-                      type: [object, "null"]
+                      $ref: "#/components/schemas/LedgerJSON"
                       description: Value (json)
                       example: null
                 asset_list:
@@ -5456,7 +5456,7 @@ components:
                       description: Datum bytes (hex)
                       example: 19029a
                     value:
-                      type: object
+                      $ref: "#/components/schemas/LedgerJSON"
                       description: Value (json)
                       example: { "int": 666 }
                 reference_script:
@@ -5480,7 +5480,7 @@ components:
                       description: Script bytes (hex)
                       example: 4e4d01000033222220051200120011
                     value:
-                      type: [object, "null"]
+                      $ref: "#/components/schemas/LedgerJSON"
                       description: Value (json)
                       example: null
                 asset_list:
@@ -5553,7 +5553,7 @@ components:
                       description: Datum bytes (hex)
                       example: 19029a
                     value:
-                      type: object
+                      $ref: "#/components/schemas/LedgerJSON"
                       description: Value (json)
                       example: { "int": 666 }
                 reference_script:
@@ -5577,7 +5577,7 @@ components:
                       description: Script bytes (hex)
                       example: 4e4d01000033222220051200120011
                     value:
-                      type: [object, "null"]
+                      $ref: "#/components/schemas/LedgerJSON"
                       description: Value (json)
                       example: null
                 asset_list:
@@ -5650,7 +5650,7 @@ components:
                       description: Datum bytes (hex)
                       example: 19029a
                     value:
-                      type: object
+                      $ref: "#/components/schemas/LedgerJSON"
                       description: Value (json)
                       example: { "int": 666 }
                 reference_script:
@@ -5674,7 +5674,7 @@ components:
                       description: Script bytes (hex)
                       example: 4e4d01000033222220051200120011
                     value:
-                      type: [object, "null"]
+                      $ref: "#/components/schemas/LedgerJSON"
                       description: Value (json)
                       example: null
                 asset_list:
@@ -5740,7 +5740,7 @@ components:
                   description: Quantity of minted assets (negative on burn)
                   example: "1"
           metadata:
-            type: [object, "null"]
+            $ref: "#/components/schemas/LedgerJSON"
             description: A JSON array containing details about metadata within transaction
             example:
               {
@@ -5767,7 +5767,7 @@ components:
                   description: Type of certificate (could be delegation, stake_registration, stake_deregistraion, pool_update, pool_retire, param_proposal, reserve_MIR, treasury_MIR)
                   example: delegation
                 info:
-                  type: [object, "null"]
+                  $ref: "#/components/schemas/LedgerJSON"
                   description: A JSON array containing information from the certificate
                   example:
                     {
@@ -5784,7 +5784,7 @@ components:
                   description: Hash of a script
                   example: bfa7ffa9b2e164873db6ac6d0528c82e212963bc62e10fd1d81da4af
                 script_json:
-                  type: object
+                  $ref: "#/components/schemas/LedgerJSON"
                   description: JSON representation of the timelock script (null for other script types)
                   example:
                     {
@@ -5880,7 +5880,7 @@ components:
                               description: The Hash of the Plutus Data
                               example: 5a595ce795815e81d22a1a522cf3987d546dc5bb016de61b002edd63a5413ec4
                             value:
-                              type: [object, "null"]
+                              $ref: "#/components/schemas/LedgerJSON"
                               description: Data in JSON format
                               example: null
                     datum:
@@ -5891,7 +5891,7 @@ components:
                           description: The Hash of the Plutus Data
                           example: 5a595ce795815e81d22a1a522cf3987d546dc5bb016de61b002edd63a5413ec4
                         value:
-                          type: [object, "null"]
+                          $ref: "#/components/schemas/LedgerJSON"
                           description: Data in JSON format
                           example: null
 
@@ -5985,7 +5985,7 @@ components:
                       description: Datum bytes (hex)
                       example: 19029a
                     value:
-                      type: object
+                      $ref: "#/components/schemas/LedgerJSON"
                       description: Value (json)
                       example: { "int": 666 }
                 reference_script:
@@ -6009,7 +6009,7 @@ components:
                       description: Script bytes (hex)
                       example: 4e4d01000033222220051200120011
                     value:
-                      type: [object, "null"]
+                      $ref: "#/components/schemas/LedgerJSON"
                       description: Value (json)
                       example: null
                 asset_list:
@@ -6570,7 +6570,7 @@ components:
                       description: Datum bytes (hex)
                       example: 19029a
                     value:
-                      type: object
+                      $ref: "#/components/schemas/LedgerJSON"
                       description: Value (json)
                       example: { "int": 666 }
                 reference_script:
@@ -6594,7 +6594,7 @@ components:
                       description: Script bytes (hex)
                       example: 4e4d01000033222220051200120011
                     value:
-                      type: [object, "null"]
+                      $ref: "#/components/schemas/LedgerJSON"
                       description: Value (json)
                       example: null
                 asset_list:
@@ -6666,7 +6666,7 @@ components:
                       description: Datum bytes (hex)
                       example: 19029a
                     value:
-                      type: object
+                      $ref: "#/components/schemas/LedgerJSON"
                       description: Value (json)
                       example: { "int": 666 }
                 reference_script:
@@ -6690,7 +6690,7 @@ components:
                       description: Script bytes (hex)
                       example: 4e4d01000033222220051200120011
                     value:
-                      type: [object, "null"]
+                      $ref: "#/components/schemas/LedgerJSON"
                       description: Value (json)
                       example: null
                 asset_list:
@@ -6742,7 +6742,7 @@ components:
                       description: Datum bytes (hex)
                       example: 19029a
                     value:
-                      type: object
+                      $ref: "#/components/schemas/LedgerJSON"
                       description: Value (json)
                       example: { "int": 666 }
                 reference_script:
@@ -6766,7 +6766,7 @@ components:
                       description: Script bytes (hex)
                       example: 4e4d01000033222220051200120011
                     value:
-                      type: [object, "null"]
+                      $ref: "#/components/schemas/LedgerJSON"
                       description: Value (json)
                       example: null
                 asset_list:
@@ -6839,7 +6839,7 @@ components:
                       description: Datum bytes (hex)
                       example: 19029a
                     value:
-                      type: object
+                      $ref: "#/components/schemas/LedgerJSON"
                       description: Value (json)
                       example: { "int": 666 }
                 reference_script:
@@ -6863,7 +6863,7 @@ components:
                       description: Script bytes (hex)
                       example: 4e4d01000033222220051200120011
                     value:
-                      type: [object, "null"]
+                      $ref: "#/components/schemas/LedgerJSON"
                       description: Value (json)
                       example: null
                 asset_list:
@@ -6936,7 +6936,7 @@ components:
                       description: Datum bytes (hex)
                       example: 19029a
                     value:
-                      type: object
+                      $ref: "#/components/schemas/LedgerJSON"
                       description: Value (json)
                       example: { "int": 666 }
                 reference_script:
@@ -6960,7 +6960,7 @@ components:
                       description: Script bytes (hex)
                       example: 4e4d01000033222220051200120011
                     value:
-                      type: [object, "null"]
+                      $ref: "#/components/schemas/LedgerJSON"
                       description: Value (json)
                       example: null
                 asset_list:
@@ -7026,7 +7026,7 @@ components:
                   description: Quantity of minted assets (negative on burn)
                   example: "1"
           metadata:
-            type: [object, "null"]
+            $ref: "#/components/schemas/LedgerJSON"
             description: A JSON array containing details about metadata within transaction
             example:
               {
@@ -7053,7 +7053,7 @@ components:
                   description: Type of certificate (could be delegation, stake_registration, stake_deregistraion, pool_update, pool_retire, param_proposal, reserve_MIR, treasury_MIR)
                   example: delegation
                 info:
-                  type: [object, "null"]
+                  $ref: "#/components/schemas/LedgerJSON"
                   description: A JSON array containing information from the certificate
                   example:
                     {
@@ -7070,7 +7070,7 @@ components:
                   description: Hash of a script
                   example: bfa7ffa9b2e164873db6ac6d0528c82e212963bc62e10fd1d81da4af
                 script_json:
-                  type: object
+                  $ref: "#/components/schemas/LedgerJSON"
                   description: JSON representation of the timelock script (null for other script types)
                   example:
                     {
@@ -7166,7 +7166,7 @@ components:
                               description: The Hash of the Plutus Data
                               example: 5a595ce795815e81d22a1a522cf3987d546dc5bb016de61b002edd63a5413ec4
                             value:
-                              type: [object, "null"]
+                              $ref: "#/components/schemas/LedgerJSON"
                               description: Data in JSON format
                               example: null
                     datum:
@@ -7177,7 +7177,7 @@ components:
                           description: The Hash of the Plutus Data
                           example: 5a595ce795815e81d22a1a522cf3987d546dc5bb016de61b002edd63a5413ec4
                         value:
-                          type: [object, "null"]
+                          $ref: "#/components/schemas/LedgerJSON"
                           description: Data in JSON format
                           example: null
           voting_procedures:
@@ -7387,7 +7387,7 @@ components:
             description: Hash identifier of the transaction
             example: f144a8264acf4bdfe2e1241170969c930d64ab6b0996a4a45237b623f1dd670e
           metadata:
-            type: [object, "null"]
+            $ref: "#/components/schemas/LedgerJSON"
             description: A JSON array containing details about metadata within transaction
             example:
               {
@@ -7514,7 +7514,7 @@ components:
                 description: Datum bytes (hex)
                 example: 19029a
               value:
-                type: object
+                $ref: "#/components/schemas/LedgerJSON"
                 description: Value (json)
                 example: { "int": 666 }
           reference_script:
@@ -7538,7 +7538,7 @@ components:
                 description: Script bytes (hex)
                 example: 4e4d01000033222220051200120011
               value:
-                type: [object, "null"]
+                $ref: "#/components/schemas/LedgerJSON"
                 description: Value (json)
                 example: null
           asset_list:
@@ -7815,7 +7815,7 @@ components:
             description: UNIX timestamp of the first asset mint
             example: 1506635091
           minting_tx_metadata:
-            type: [object, "null"]
+            $ref: "#/components/schemas/LedgerJSON"
             description: Latest minting transaction metadata (aligns with CIP-25)
             example:
               {
@@ -7852,7 +7852,7 @@ components:
                 type: number
                 example: 0
           cip68_metadata:
-            type: [object, "null"]
+            $ref: "#/components/schemas/LedgerJSON"
             description: CIP 68 metadata if present for asset
             example:
               {
@@ -7912,7 +7912,7 @@ components:
                   type: array
                   description: Array of Transaction Metadata for given transaction
                   items:
-                    type: [object, "null"]
+                    $ref: "#/components/schemas/LedgerJSON"
                     description: Latest minting transaction metadata (aligns with CIP-25)
                     example:
                       {
@@ -7985,7 +7985,7 @@ components:
             description: UNIX timestamp of the first asset mint
             example: 1506635091
           minting_tx_metadata:
-            type: [object, "null"]
+            $ref: "#/components/schemas/LedgerJSON"
             description: Latest minting transaction metadata (aligns with CIP-25)
             example:
               {
@@ -8059,7 +8059,7 @@ components:
             description: UNIX timestamp of the first asset mint
             example: 1506635091
           minting_tx_metadata:
-            type: [object, "null"]
+            $ref: "#/components/schemas/LedgerJSON"
             description: Latest minting transaction metadata (aligns with CIP-25)
             example:
               {
@@ -9436,7 +9436,7 @@ components:
             enum: ["plutusV1", "plutusV2", "timelock", "multisig"]
             example: plutusV1
           value:
-            type: [object, "null"]
+            $ref: "#/components/schemas/LedgerJSON"
             description: Data in JSON format
             example: null
           bytes:
@@ -9518,7 +9518,7 @@ components:
                   description: The Hash of the Plutus Data
                   example: 5a595ce795815e81d22a1a522cf3987d546dc5bb016de61b002edd63a5413ec4
                 datum_value:
-                  type: [object, "null"]
+                  $ref: "#/components/schemas/LedgerJSON"
                   description: Data in JSON format
                   example: null
     script_utxos:
@@ -9553,7 +9553,7 @@ components:
             description: Hash of the script creation transaction
             example: 255f061502ad83230351fbcf2d9fade1b5d118d332f92c9861075010a1fe3fbe
           value:
-            type: [object, "null"]
+            $ref: "#/components/schemas/LedgerJSON"
             description: Data in JSON format
             example: null
           bytes:

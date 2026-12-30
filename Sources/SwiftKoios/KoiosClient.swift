@@ -98,7 +98,7 @@ public struct Koios: Sendable {
         
         self.client = client ?? Client(
             serverURL: serverURL,
-            transport: URLSessionTransport(),
+            transport: GuardedTransport(),
             middlewares: (self.apiKey != nil) ? [AuthenticationMiddleware(authorizationHeaderFieldValue: self.apiKey!)] : []
         )
     }

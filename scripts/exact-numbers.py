@@ -13,6 +13,8 @@ to the field's new definition so they get the exact type too. Every other
 deep `$ref` is then inlined as well, and OpenAPI 3.1 `anyOf: [X, {type: null}]`
 (which the generator drops) becomes X with `"null"` in its `type`, so those
 fields get their real types instead of `OpenAPIValueContainer` or nothing.
+Last, free-form objects that carry ledger data (datums, metadata, scripts) are
+pointed at `LedgerJSON`.
 
 It edits the YAML as text (Python 3 standard library only), keeps every
 field's description and example, and is idempotent: run it after every spec refresh.
@@ -54,7 +56,7 @@ additionalProperties:
   items:
     $ref: "#/components/schemas/LedgerInt64\"""",
     "LedgerJSON": """\
-description: Free-form JSON carrying ledger values (governance action descriptions), with numbers decoded exactly (LedgerJSON via typeOverrides).""",
+description: Free-form JSON carrying ledger values (datums, redeemers, transaction metadata, native scripts, certificates, governance action descriptions), with numbers decoded exactly (LedgerJSON via typeOverrides).""",
     "ParamProposal": """\
 description: Protocol parameters proposed by a governance action (only the changed ones are present). Unlisted keys land in additionalProperties.
 type: object
@@ -666,6 +668,43 @@ def integer_fields(lines):
         raise SystemExit(f"exact-numbers: integer fields still typed number at lines {left[:10]}")
 
 
+# Free-form objects that hold no ledger data: documents published off chain, and
+# answers forwarded from Ogmios. Everything else free-form is ledger data.
+UNTYPED_OBJECTS = {"meta_json", "ogmiosresponse"}
+FREE_OBJECT = re.compile(r'''^type:\s*(object|\[object, "null"\])\s*$''')
+SHAPED = ("properties:", "additionalProperties:", "allOf:", "anyOf:", "oneOf:")
+
+
+def ledger_objects(lines):
+    """Point every free-form object in components/schemas at LedgerJSON.
+
+    An untyped object generates as `OpenAPIObjectContainer`, which rounds a number
+    outside Int64 through Double. New fields upstream are covered as well.
+    """
+    start, end = find(lines, ["components", "schemas"])
+    changed, path, i = 0, [], start + 1
+    while i < end:
+        line = lines[i]
+        if not is_content(line):
+            i += 1
+            continue
+        ind = indent_of(line)
+        while path and path[-1][0] >= ind:
+            path.pop()
+        key = re.match(r"\s*([\w-]+):\s*(#.*)?$", line)
+        if key:
+            path.append((ind, key.group(1), i))
+        elif FREE_OBJECT.match(line.strip()) and path and path[-1][1] not in UNTYPED_OBJECTS:
+            parent = path[-1][2]
+            stop = block_end(lines, parent)
+            siblings = [l.strip() for l in lines[parent + 1 : stop] if is_content(l) and indent_of(l) == ind]
+            if not any(s.startswith(SHAPED) for s in siblings):
+                lines[i] = " " * ind + ref("LedgerJSON")
+                changed += 1
+        i += 1
+    return changed
+
+
 def main():
     spec = Path(sys.argv[1]) if len(sys.argv) > 1 else DEFAULT_SPEC
     text = spec.read_text()
@@ -695,6 +734,11 @@ def main():
 
     # 5. Epoch/slot/index numbers become UInt64.
     integer_fields(lines)
+
+    # 6. Free-form ledger objects become LedgerJSON.
+    objects = ledger_objects(lines)
+    if objects:
+        print(f"Pointed {objects} free-form object(s) at LedgerJSON")
     if resolved:
         print(f"Inlined or made nullable {resolved} schema(s)")
 

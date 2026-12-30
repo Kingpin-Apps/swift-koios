@@ -58,7 +58,7 @@ func createCustomKoiosClient() throws -> Koios {
     let urlSession = URLSession(configuration: sessionConfig)
     
     // Create transport with custom session
-    let transport = URLSessionTransport(session: urlSession)
+    let transport = GuardedTransport(wrapping: URLSessionTransport(configuration: .init(session: urlSession)))
     
     // Create OpenAPI client with custom transport
     let serverURL = try Network.mainnet.url()
@@ -88,7 +88,7 @@ func createHighThroughputClient() throws -> Koios {
     sessionConfig.httpProtocolClass = NSHTTPProtocol.self
     
     let urlSession = URLSession(configuration: sessionConfig)
-    let transport = URLSessionTransport(session: urlSession)
+    let transport = GuardedTransport(wrapping: URLSessionTransport(configuration: .init(session: urlSession)))
     
     let serverURL = try Network.mainnet.url()
     let client = Client(
@@ -116,7 +116,7 @@ func createAuthenticatedClient(apiKey: String) throws -> Koios {
     let serverURL = try Network.mainnet.url()
     let client = Client(
         serverURL: serverURL,
-        transport: URLSessionTransport(),
+        transport: GuardedTransport(),
         middlewares: [authMiddleware]
     )
     
@@ -173,7 +173,7 @@ func createLoggingClient() throws -> Koios {
     let serverURL = try Network.mainnet.url()
     let client = Client(
         serverURL: serverURL,
-        transport: URLSessionTransport(),
+        transport: GuardedTransport(),
         middlewares: [loggingMiddleware]
     )
     
@@ -276,7 +276,7 @@ func createConfiguredClient(_ config: KoiosClientConfig) throws -> Koios {
     sessionConfig.requestCachePolicy = config.cachePolicy
     
     let urlSession = URLSession(configuration: sessionConfig)
-    let transport = URLSessionTransport(session: urlSession)
+    let transport = GuardedTransport(wrapping: URLSessionTransport(configuration: .init(session: urlSession)))
     
     // Build middleware stack
     var middlewares: [ClientMiddleware] = []
@@ -383,7 +383,7 @@ class KoiosClientManager {
         )
         
         let urlSession = URLSession(configuration: sessionConfig)
-        let transport = URLSessionTransport(session: urlSession)
+        let transport = GuardedTransport(wrapping: URLSessionTransport(configuration: .init(session: urlSession)))
         
         var middlewares: [ClientMiddleware] = []
         

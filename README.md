@@ -247,6 +247,18 @@ do {
 }
 ```
 
+## Untrusted Answers and Redirects
+
+The default client sends requests through `GuardedTransport`. It:
+
+- follows a redirect only on the same scheme, host and port, so your API key never reaches another server
+- keeps no cache on disk or in memory
+- throws for JSON nested more than 128 levels deep, which could otherwise exhaust the stack
+- drops repeated `Content-Type` parameters, which would otherwise stop the process
+- throws for a path value of `.` or `..`, which would change the route
+
+A `Client` you build yourself does not get this by default. Give it `GuardedTransport()`, or `GuardedTransport(wrapping: yourTransport)` (your own transport then decides about redirects and caching).
+
 ## Available Endpoints
 
 SwiftKoios provides access to all Koios API endpoints:
@@ -348,7 +360,9 @@ swift build
 
 ### Exact ledger numbers
 
-After refreshing `Sources/SwiftKoios/openapi.yaml` from upstream, run `just exact-numbers` (`python3 scripts/exact-numbers.py`). It points protocol parameters, pool margins, cost models and similar ledger values at named schemas that decode as `Decimal`, `UInt64` and `Int64` instead of `Double`. It also inlines every deep `$ref` (a ref into another schema's `items`/`properties`, which the generator would leave as `OpenAPIValueContainer`) and rewrites OpenAPI 3.1 `anyOf: [X, {type: "null"}]` (which the generator drops) as X with a nullable `type`, then fails if any of either is left. It is idempotent.
+After refreshing `Sources/SwiftKoios/openapi.yaml` from upstream, run `just exact-numbers` (`python3 scripts/exact-numbers.py`). It points protocol parameters, pool margins, cost models and similar ledger values at named schemas that decode as `Decimal`, `UInt64` and `Int64` instead of `Double`. It also inlines every deep `$ref` (a ref into another schema's `items`/`properties`, which the generator would leave as `OpenAPIValueContainer`) and rewrites OpenAPI 3.1 `anyOf: [X, {type: "null"}]` (which the generator drops) as X with a nullable `type`, then fails if any of either is left. Last, it points free-form objects (datums, metadata, scripts, certificates) at `LedgerJSON`. It is idempotent.
+
+`LedgerJSON` holds every integer up to 38 digits, and up to 2^128 − 1, exactly. A longer one becomes `.inexactNumber`, which refuses to encode. Read the CBOR form of the value when you need all its digits.
 
 ## Documentation
 
