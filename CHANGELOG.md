@@ -1,3 +1,9 @@
+## 0.4.0 (2026-12-30)
+
+### Fix
+
+- guard the transport and keep datum and metadata numbers exact
+
 ## 0.3.0 (2026-10-30)
 
 ### Feat
